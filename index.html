@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d3746">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://firestore.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' https://www.gstatic.com/firebasejs/10.12.2/; img-src 'self' data: blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>BİYO-NEFES · Hava istasyonu ve çadır modeli</title>
 <meta name="description" content="BİYO-NEFES ölçüm arşivini keşfedin, dört çadır senaryosunu karşılaştırın ve üç kemerli hava istasyonunu üç boyutlu inceleyin.">
 <link rel="icon" href="./r13/yaprak.svg" type="image/svg+xml">
@@ -99,9 +99,9 @@
 <div class="card">
 <p class="intro">ESP32’nin Firebase’e gönderdiği son kaydı bir kez okuyabilir veya beş dakika boyunca yaklaşık 15 saniyede bir kontrol edebilirsiniz. Başka bir sekmeye geçerseniz izleme durur.</p>
 <div class="row"><button class="primary" id="read">Son kaydı getir</button><button id="watch" aria-pressed="false">5 dakika izle</button><button hidden id="clear">Görünümü temizle</button></div>
-<p id="readMsg" role="status" class="fine">Henüz sorgu yapılmadı. İnternet bağlantısı ve cihaz belgesine okuma izni gerekir.</p>
+<p id="readMsg" role="status" class="fine">Henüz sorgu yapılmadı. Okuma için Firebase’in anonim oturumu kullanılır.</p>
 <div id="device"></div>
-<p class="fine">Kayıt saati ile sorgu saatini karşılaştırın. Eski bir kayıt, cihazın şu anda çalıştığını göstermez. Bu bölüm yalnızca sensör verilerini okur. Ziyaretçi kaydı oluşturmaz, arşivi ve model sonuçlarını değiştirmez.</p>
+<p class="fine">Kayıt saati ile sorgu saatini karşılaştırın. Eski bir kayıt, cihazın şu anda çalıştığını göstermez. Uygulama yalnızca son sensör belgesini okur. İsim veya e-posta istemez. Oturum tarayıcı belleğinde tutulur. Cihaz verileri arşive ve modele eklenmez.</p>
 </div>
 </section>
 <section id="notlar">
@@ -113,6 +113,6 @@
 </section>
 </main>
 <footer><div class="wrap row between"><strong>BİYO-NEFES &nbsp; / &nbsp; R13</strong><a href="#ana">Başa dön ↑</a></div></footer>
-<script src="./r13/station.js?v=56f81afe97" defer></script>
+<script src="./r13/station.js?v=fa6d0e4eaa" defer></script>
 </body>
 </html>

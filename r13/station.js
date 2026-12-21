@@ -181,10 +181,44 @@ const toValue=f=>{
 function parseSensor(fields){
  const defs=[['co2','Gaz indeksi'],['mq135_value','MQ-135 ham değer'],['temperature','Sıcaklık (°C)'],['humidity','Nem (%)'],['tds_value','TDS (ppm)'],['light_value','Bağıl ışık']];
  const data=defs.map(([k,name])=>[name,toValue(fields?.[k])]).filter(([,v])=>v!==null);
- const raw=fields?.timestamp?.timestampValue,clock=raw?Date.parse(raw):NaN;
+ const raw=fields?.timestamp?.timestampValue;
+ let clock=raw?Date.parse(raw):NaN;
+ const epoch=toValue(fields?.timestamp);
+ if(!Number.isFinite(clock)&&epoch>=1e9&&epoch<1e10)clock=epoch*1000;
+ if(!Number.isFinite(clock)&&epoch>=1e12&&epoch<1e13)clock=epoch;
  return {data,clock};
 }
 // Read only the original ESP32 document. No visitor records or synthetic fallback.
+// Public web-app identifiers already used by this Firebase project's web client.
+// No credentials, users, tokens or sensor documents are committed here.
+const stationConfig = {"apiKey": "AIzaSyBvJNWLHjMqlhAdZXSBqHQuPNnnImNZd4Q", "appId": "1:1014289654311:web:e37e2a3ffe78a3cc4ba402", "authDomain": "biqalgco2-hava-istasyonu.firebaseapp.com", "projectId": "biqalgco2-hava-istasyonu"};
+let sensorAuth=null;
+async function sensorSession(){
+ if(!sensorAuth){
+  sensorAuth=(async()=>{
+   const [{initializeApp},{initializeAuth,signInAnonymously,inMemoryPersistence}]=await Promise.all([
+    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js")
+   ]);
+   const app=initializeApp(stationConfig);
+   const auth=initializeAuth(app,{persistence:inMemoryPersistence});
+   return {auth,signInAnonymously};
+  })().catch(error=>{sensorAuth=null;throw error;});
+ }
+ const {auth,signInAnonymously}=await sensorAuth;
+ const user=auth.currentUser || (await signInAnonymously(auth)).user;
+ return user.getIdToken();
+}
+function sensorError(e){
+ switch(e.code){
+ case 'auth/operation-not-allowed':case 'auth/admin-restricted-operation':return 'Bu projede anonim Firebase oturumu kullanılamıyor. Cihaz kaydı alınamadı.';
+ case 'auth/invalid-api-key': case 'auth/app-not-authorized': case 'auth/unauthorized-domain':return 'Firebase bu web uygulamasından oturum açılmasına izin vermedi.';
+ case 'auth/too-many-requests':case 'auth/quota-exceeded':return 'Firebase istek sınırına ulaşıldı. Daha sonra yeniden deneyin.';
+ case 'auth/network-request-failed':return 'Firebase oturum sunucusuna ulaşılamadı.';
+ default: return e.name==='AbortError'?'Sorgu zaman aşımına uğradı.':String(e.code||'').startsWith('auth/')?'Firebase oturumu açılamadı.':'Bağlantı kurulamadı. Arşiv ve model bölümlerini inceleyebilirsiniz.';
+ }
+}
+
 const sensorDocument = 'https://firestore.googleapis.com/v1/projects/biqalgco2-hava-istasyonu/databases/(default)/documents/artifacts/default-app-id/public/data/sensors/current_data';
 const deviceFields = ['co2','mq135_value','temperature','humidity','tds_value','light_value','timestamp'];
 const deviceUrl = sensorDocument+'?'+deviceFields.map(k=>'mask.fieldPaths='+k).join('&');
@@ -232,9 +266,11 @@ async function readDevice(){
  request=current;deviceControls();
  $('conn').textContent='Sorgulanıyor…';
  if(!$('device').childElementCount)$('readMsg').textContent='Firebase yanıtı bekleniyor…';
- const expiry=setTimeout(()=>current.abort(),10000);
+ const expiry=setTimeout(()=>{if(request===current)deviceError('Sorgu zaman aşımına uğradı.');},18000);
  try{
-  const r=await fetch(deviceUrl,{method:'GET',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',redirect:'error',signal:current.signal});
+  const token=await sensorSession();
+  if(request!==current)return;
+  const r=await fetch(deviceUrl,{method:'GET',headers:{Authorization:'Bearer '+token},credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',redirect:'error',signal:current.signal});
   if(request!==current)return;
   if(!r.ok){
    deviceError([401,403].includes(r.status)?'Firebase, bu oturum için okuma izni vermedi.':r.status===404?'Cihazın kayıt belgesi bulunamadı.':'Sunucu isteği karşılayamadı. Daha sonra tekrar deneyin.');
@@ -243,7 +279,7 @@ async function readDevice(){
   const record=await r.json();
   if(request===current)displayRecord(record.fields,record.updateTime);
  }catch(e){
-  if(request===current)deviceError(e.name==='AbortError'?'Yanıt zamanaşımına uğradı.':'Bağlantı kurulamadı. Arşiv ve model bölümlerini inceleyebilirsiniz.');
+  if(request===current)deviceError(sensorError(e));
  }finally{
   clearTimeout(expiry);
   if(request===current){
@@ -292,9 +328,110 @@ function modelFallback(){
  $('cad').hidden=true;$('fallback').src=document.querySelector('.render').src;$('fallback').hidden=false;document.querySelector('.tools').hidden=true;
  document.querySelector('.studio').style.gridTemplateColumns='1fr';$('sceneStatus').textContent='Kayıtlı görünüm · 3B model yüklenemedi';
 }
+// Orthographic fallback. The same GLB vertices, normals, material factors and camera as WebGL.
+function initSoftModel(bytes) {
+ const canvas=$('cad'),ctx=canvas.getContext('2d',{alpha:true});
+ if(!ctx) return modelFallback();
+ const layers={frame:[0,1,2],tubes:[6,7,8,10],green:[5],seat:[3,4],filter:[9]};
+ const shifts=[[0,40,0],[0,23,0],[56,25,0],[-14,-27,0],[-14,-11,0],[-52,25,0],[0,0,0],[0,0,0],[0,0,0],[0,-59,0],[0,10,0]];
+ const views=[[.62,.38],[0,0],[Math.PI/2,0],[0,Math.PI/2]];
+ const parts=parseModel(bytes).map(p=>({
+  ...p,screen:new Float32Array(p.v.length),diffuse:new Float32Array(p.v.length/3),
+  rim:new Float32Array(p.v.length/3),rgb:p.rgba.slice(0,3).map(v=>255*Math.pow(v,.65))
+ })).sort((a,b)=>b.rgba[3]-a.rgba[3]);
+ let [azimuth,elevation]=views[0],grab=null,pending=false,frame,depth,glass,glassDepth;
+ function render(){
+  pending=false;
+  const cw=canvas.clientWidth,ch=canvas.clientHeight;
+  if(!cw||!ch)return;
+  const ratio=Math.min(2,window.devicePixelRatio||1,Math.sqrt((grab?220000:900000)/(cw*ch)));
+  const w=Math.max(1,Math.round(cw*ratio)),h=Math.max(1,Math.round(ch*ratio));
+  if(!frame||canvas.width!==w||canvas.height!==h){
+   canvas.width=w;canvas.height=h;
+   frame=ctx.createImageData(w,h);depth=new Float32Array(w*h);
+   glass=new Uint8ClampedArray(w*h*4);glassDepth=new Float32Array(w*h);
+  }
+  const pixels=frame.data;
+  pixels.fill(0);depth.fill(-Infinity);glassDepth.fill(-Infinity);
+  const cs=Math.cos(azimuth),sn=Math.sin(azimuth),ce=Math.cos(elevation),se=Math.sin(elevation);
+  const fac=+$('explode').value/100,scale=Math.min(w,h)*(+$('zoom').value/100)/(2*(135+fac*57));
+  const ids=layers[$('layer').value];
+  let hasGlass=false;
+  for(const part of parts){
+   const {id,v,n,indices,screen:s,diffuse,rim,rgb,rgba}=part;
+   if(ids&&!ids.includes(id))continue;
+   const [dx,dy,dz]=shifts[id],transparent=rgba[3]<.99;
+   const out=transparent?glass:pixels,zbuf=transparent?glassDepth:depth;
+   if(transparent)hasGlass=true;
+   for(let k=0,j=0;k<v.length;k+=3,j++){
+    const x=v[k]+fac*dx,y=v[k+1]-57+fac*dy,z=v[k+2]+fac*dz,u=x*sn+z*cs;
+    s[k]=w*.5+(x*cs-z*sn)*scale;s[k+1]=h*.5-(y*ce-u*se)*scale;s[k+2]=y*se+u*ce;
+    const nz0=n[k]*sn+n[k+2]*cs,nx=n[k]*cs-n[k+2]*sn,ny=n[k+1]*ce-nz0*se,nz=n[k+1]*se+nz0*ce;
+    diffuse[j]=.46+.57*Math.max(0,(-.48*nx+.85*ny+.52*nz)/1.106)+.22*Math.max(0,(.72*nx+.35*ny+.35*nz)/.874);
+    const edge=Math.max(0,1-Math.abs(nz));rim[j]=16.575*edge*edge*edge;
+   }
+   for(let k=0;k<indices.length;k+=3){
+    const a=indices[k],b=indices[k+1],c=indices[k+2],i=3*a,j=3*b,l=3*c;
+    const ax=s[i],ay=s[i+1],bx=s[j],by=s[j+1],cx=s[l],cy=s[l+1];
+    const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx)-.5)),x1=Math.min(w-1,Math.floor(Math.max(ax,bx,cx)-.5));
+    const y0=Math.max(0,Math.ceil(Math.min(ay,by,cy)-.5)),y1=Math.min(h-1,Math.floor(Math.max(ay,by,cy)-.5));
+    if(x0>x1||y0>y1)continue;
+    const det=(bx-ax)*(cy-ay)-(cx-ax)*(by-ay);
+    if(Math.abs(det)<1e-7)continue;
+    const ux=(cy-ay)/det,uy=(ax-cx)/det,vx=(ay-by)/det,vy=(bx-ax)/det;
+    const u0=ux*(x0+.5-ax)+uy*(y0+.5-ay),v0=vx*(x0+.5-ax)+vy*(y0+.5-ay);
+    for(let y=y0;y<=y1;y++){
+     let u=u0+uy*(y-y0),q=v0+vy*(y-y0),p=y*w+x0;
+     for(let x=x0;x<=x1;x++,p++,u+=ux,q+=vx){
+      const t=1-u-q;
+      if(u< -1e-6||q< -1e-6||t< -1e-6)continue;
+      const z=t*s[i+2]+u*s[j+2]+q*s[l+2];
+      if(z<=zbuf[p]||z<=depth[p])continue;
+      zbuf[p]=z;
+      const f=t*diffuse[a]+u*diffuse[b]+q*diffuse[c],r=t*rim[a]+u*rim[b]+q*rim[c],o=4*p;
+      out[o]=rgb[0]*f+r;out[o+1]=rgb[1]*f+r;out[o+2]=rgb[2]*f+r;out[o+3]=rgba[3]*255;
+     }
+    }
+   }
+  }
+  // Composite the nearest acrylic shell once, including pixels facing the transparent canvas.
+  if(hasGlass)for(let p=0;p<glassDepth.length;p++){
+   if(glassDepth[p]===-Infinity)continue;
+   const k=4*p,alpha=glass[k+3]/255,covered=pixels[k+3]===255;
+   for(let i=k;i<k+3;i++)pixels[i]=covered?glass[i]*alpha+pixels[i]*(1-alpha):glass[i];
+   if(!covered)pixels[k+3]=glass[k+3];
+  }
+  ctx.putImageData(frame,0,0);
+ }
+ const draw=()=>{if(!pending){pending=true;window.requestAnimationFrame(render);}};
+ const setView=j=>all('[data-cam]').forEach(v=>v.setAttribute('aria-pressed',String(+v.dataset.cam===j)));
+ const move=(x,y)=>{setView(-1);azimuth+=x;elevation=Math.max(-1.57,Math.min(1.57,elevation+y));draw();};
+ canvas.onpointerdown=e=>{if(grab)return;grab=[e.clientX,e.clientY,e.pointerId];canvas.setPointerCapture(e.pointerId);};
+ canvas.onpointermove=e=>{if(!grab||grab[2]!==e.pointerId)return;move((grab[0]-e.clientX)*.012,(e.clientY-grab[1])*.012);grab=[e.clientX,e.clientY,e.pointerId];};
+ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(grab&&grab[2]===e.pointerId){grab=null;draw();}};
+ canvas.onkeydown=e=>{const inc={ArrowLeft:[.16,0],ArrowRight:[-.16,0],ArrowDown:[0,-.16],ArrowUp:[0,.16]}[e.key];if(inc){e.preventDefault();move(...inc);}};
+ all('[data-cam]').forEach(button=>button.onclick=()=>{const j=+button.dataset.cam;[azimuth,elevation]=views[j];setView(j);draw();});
+ for(const s of ['zoom','explode','layer'])$(s).oninput=draw;
+ $('reset').onclick=()=>{$('zoom').value='100';$('explode').value='0';$('layer').value='all';[azimuth,elevation]=views[0];setView(0);draw();};
+ if(window.ResizeObserver)new ResizeObserver(draw).observe(canvas);else window.addEventListener('resize',draw);
+ $('sceneStatus').textContent='Etkileşimli 3B · Sürükleyin veya yön tuşlarını kullanın';
+ render();
+}
+
 async function initModel(){
+ const res=await fetch($('glb').href,{credentials:'omit'});
+ if(!res.ok)throw new Error('GLB');
+ const bytes=new Uint8Array(await res.arrayBuffer());
+ if(bytes.byteLength!==1560596)throw new Error('GLB data incomplete');
+ try{ drawWebGLModel(bytes); }
+ catch(e){
+  const prev=$('cad');const clean=prev.cloneNode(false);prev.replaceWith(clean);
+  initSoftModel(bytes);
+ }
+}
+function drawWebGLModel(bytes){
  const canvas=$('cad'),gl=canvas.getContext('webgl',{alpha:true,antialias:true});
- if(!gl){modelFallback();return;}
+ if(!gl)throw new Error('WebGL unavailable');
  const program=gl.createProgram();
  const shader=(kind,source)=>{
   const s=gl.createShader(kind);gl.shaderSource(s,source);gl.compileShader(s);
@@ -308,10 +445,6 @@ async function initModel(){
  const p=gl.getAttribLocation(program,'p'),n=gl.getAttribLocation(program,'n');
  gl.enableVertexAttribArray(p);gl.enableVertexAttribArray(n);
  const upload=(target,data)=>{const b=gl.createBuffer();gl.bindBuffer(target,b);gl.bufferData(target,data,gl.STATIC_DRAW);return b;};
- const res=await fetch($('glb').href,{credentials:'omit'});
- if(!res.ok)throw new Error('GLB');
- const bytes=new Uint8Array(await res.arrayBuffer());
- if(bytes.byteLength!==1560596)throw new Error('GLB data incomplete');
  const parts=parseModel(bytes).map(s=>({id:s.id,rgba:s.rgba,pos:upload(gl.ARRAY_BUFFER,s.v),norm:upload(gl.ARRAY_BUFFER,s.n),idx:upload(gl.ELEMENT_ARRAY_BUFFER,s.indices),count:s.indices.length})).sort((a,b)=>b.rgba[3]-a.rgba[3]);
  gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  const layers={frame:[0,1,2],tubes:[6,7,8,10],green:[5],seat:[3,4],filter:[9]};
