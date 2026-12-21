@@ -54,7 +54,7 @@
                 <a href="#ai-chat-section" class="nav-link text-gray-600 hover:text-[#118AB2] font-semibold transition-colors">Yapay Zeka</a>
                 <button id="btn-open-checkin" type="button" class="px-3 py-1.5 rounded-full bg-[#06D6A0] text-[#073B4C] font-extrabold text-xs shadow-sm hover:opacity-90 transition flex items-center gap-1.5">
                     <span class="inline-block w-2 h-2 rounded-full bg-[#073B4C] animate-ping"></span>
-                    <span id="hdr-visitor-badge">Canlı İzleyen: 0</span>
+                    <span id="hdr-visitor-badge">Aktif ziyaretçiler</span>
                 </button>
             </div>
         </nav>
@@ -186,21 +186,22 @@
                     <div class="lg:col-span-5 bg-white p-6 sm:p-8 rounded-2xl shadow-lg border-t-4 border-[#06D6A0] space-y-4">
                         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-extrabold border border-emerald-200">
                             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-                            FIREBASE GERÇEK ZAMANLI OTURUM &amp; ZİYARETÇİ KAYDI
+                            FIREBASE • AKTİF ZİYARETÇİLER
                         </div>
                         <h2 class="text-2xl font-extrabold font-heading text-[#073B4C]">İstasyona Giriş Yap &amp; Canlı İzle</h2>
                         <p class="text-sm text-gray-600">
-                            Platforma giriş yapan araştırmacı, öğrenci ve gözlemciler Firebase bulut veritabanına anlık zaman damgasıyla kaydedilir ve aktif izleme listesinde canlı görüntülenir.
+                            Sayfa açıkken anonim olarak görünürsünüz. İsterseniz rumuzunuzu, rolünüzü ve izlediğiniz istasyonu aktif ziyaretçilerle paylaşabilirsiniz. Lütfen gerçek adınızı yazmayın.
                         </p>
                         <form id="visitor-form" class="space-y-3">
                             <div>
-                                <label for="vis-name" class="block text-xs font-bold text-[#073B4C] mb-1">Ad / Rumuz (Kör Hakemlik İçin Rumuz Kullanabilirsiniz)</label>
-                                <input id="vis-name" type="text" required maxlength="40" placeholder="Örn: Araştırmacı-34 veya Ekoloji Kulübü" class="w-full p-2.5 border rounded-xl text-sm focus:ring-2 focus:ring-[#118AB2] focus:outline-none">
+                                <label for="vis-name" class="block text-xs font-bold text-[#073B4C] mb-1">Rumuz (isteğe bağlı)</label>
+                                <input id="vis-name" type="text" autocomplete="off" maxlength="28" placeholder="Örn. Araştırmacı-34" class="w-full p-2.5 border rounded-xl text-sm focus:ring-2 focus:ring-[#118AB2] focus:outline-none">
                             </div>
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
                                     <label for="vis-role" class="block text-xs font-bold text-[#073B4C] mb-1">Katılımcı Rolü</label>
                                     <select id="vis-role" class="w-full p-2.5 border rounded-xl text-sm bg-white">
+                                        <option value="">Belirtme</option>
                                         <option value="Öğrenci Araştırmacı">Öğrenci Araştırmacı</option>
                                         <option value="Danışman / Öğretmen">Danışman / Öğretmen</option>
                                         <option value="Jüri / Gözlemci">Jüri / Gözlemci</option>
@@ -210,17 +211,31 @@
                                 <div>
                                     <label for="vis-city" class="block text-xs font-bold text-[#073B4C] mb-1">İzlenen İstasyon</label>
                                     <select id="vis-city" class="w-full p-2.5 border rounded-xl text-sm bg-white">
+                                        <option value="">Seçim yok</option>
                                         <option value="İstanbul (Merkez)">İstanbul (Merkez)</option>
                                         <option value="Kahramanmaraş">Kahramanmaraş</option>
                                         <option value="Hatay">Hatay</option>
                                         <option value="Manisa / Ege Grabeni">Manisa / Ege Grabeni</option>
                                         <option value="Eskişehir">Eskişehir</option>
+                                        <option value="Gaziantep">Gaziantep</option>
+                                        <option value="Malatya">Malatya</option>
+                                        <option value="İzmir">İzmir</option>
+                                        <option value="Van">Van</option>
+                                        <option value="Ankara">Ankara</option>
                                     </select>
                                 </div>
                             </div>
-                            <button type="submit" class="w-full py-3 rounded-xl font-extrabold text-sm text-white shadow-md transition hover:opacity-95" style="background: linear-gradient(135deg, #118AB2, #06D6A0);">
-                                Firebase'e Giriş Kaydı Oluştur ve Canlı Yayına Katıl
-                            </button>
+                            <div class="space-y-2">
+                                <label for="vis-province" class="block text-xs font-bold text-[#073B4C]">Bulunduğunuz il (isteğe bağlı)</label>
+                                <div class="flex gap-2">
+                                    <select id="vis-province" class="flex-1 min-w-0 p-2.5 border rounded-xl text-sm bg-white"><option value="">İl paylaşma</option></select>
+                                    <button type="button" id="bn-locate" class="rounded-xl bg-[#073B4C] px-3 py-2 text-xs text-white font-bold">İlimi bul ve paylaş</button>
+                                </div>
+                                <p id="bn-geo-note" class="text-xs text-gray-600 leading-relaxed" role="status">Konum izni verirseniz yalnızca iliniz gösterilir. Koordinatlar cihazınızda işlenir.</p>
+                                <p class="text-[11px] text-gray-500">İl sınırları © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" class="underline">OpenStreetMap katkıcıları</a> · <a class="underline" href="https://github.com/topografya/veri" target="_blank" rel="noopener noreferrer">Topografya</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer" class="underline">ODbL 1.0</a></p>
+                            </div>
+                            <button type="submit" class="w-full py-3 rounded-xl font-extrabold text-sm text-white shadow-md transition hover:opacity-95" style="background: linear-gradient(135deg, #118AB2, #06D6A0);">Aktif listedeki bilgilerimi güncelle</button>
+                            <button id="bn-anonymous" type="button" class="w-full text-xs text-[#073B4C] font-bold underline">Bilgilerimi kaldır ve anonim görün</button>
                         </form>
                         <div id="fb-conn-status" class="text-xs font-semibold text-[#118AB2] bg-sky-50 px-3 py-2 rounded-lg border border-sky-200">
                             Firebase Bulut Durumu: Bulut oturumu kontrol ediliyor (Cihaz yanıtı bekleniyor)
@@ -230,11 +245,11 @@
                     <div class="lg:col-span-7 bg-white p-6 sm:p-8 rounded-2xl shadow-lg border-t-4 border-[#118AB2] space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
                             <div>
-                                <h3 class="text-xl font-extrabold font-heading text-[#073B4C]">Canlı Giriş Yapanlar &amp; Aktif İzleme Kayıtları</h3>
-                                <p class="text-xs text-gray-500">Firebase Firestore + Yerel Oturum gerçek zamanlı akışı</p>
+                                <h3 class="text-xl font-extrabold font-heading text-[#073B4C]">Aktif ziyaretçiler</h3>
+                                <p id="bn-scope" role="status" class="text-xs text-gray-500 mt-1">Bağlantı kontrol ediliyor.</p>
                             </div>
                             <div class="flex items-center gap-2">
-                                <span class="px-3 py-1 rounded-full bg-[#073B4C] text-white text-xs font-extrabold" id="vis-total-count">Toplam Kayıt: 4</span>
+                                <span class="px-3 py-1 rounded-full bg-[#073B4C] text-white text-xs font-extrabold" id="vis-total-count">Aktif olarak izleyenler</span>
                             </div>
                         </div>
                         <div id="visitor-log-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
@@ -392,6 +407,15 @@
         </div>
     </footer>
 
+<aside id="bn-choice" aria-label="İsteğe bağlı konum paylaşımı" hidden style="position:fixed;bottom:max(14px,env(safe-area-inset-bottom));right:14px;max-width:calc(100vw - 28px);width:345px;z-index:1001;background:#fff;border:1px solid #cbd5e1;border-left:4px solid #06D6A0;padding:16px;border-radius:14px;box-shadow:0 7px 26px #073b4c24;color:#073b4c">
+    <p class="text-sm font-extrabold">Aktif listede iliniz görünsün mü?</p>
+    <p class="text-xs mt-1 leading-relaxed">İzin verirseniz tarayıcınız ilinizi bulur. Yalnızca il adı paylaşılır. Konum izni vermeden de devam edebilirsiniz.</p>
+    <div class="flex flex-wrap gap-2 mt-3">
+        <button type="button" id="bn-share" class="text-xs font-bold text-white bg-[#073B4C] px-3 py-2 rounded-lg">İlimi bul ve paylaş</button>
+        <button type="button" id="bn-skip" class="text-xs font-bold text-[#073B4C] bg-slate-100 px-3 py-2 rounded-lg">Anonim kal</button>
+    </div>
+</aside>
+<script src="./bn-visitors.js?v=1"></script>
 <script>
 const REGIME_C = [];
 const REGIME_B = [];
@@ -533,32 +557,6 @@ async function refreshWaqiLive() {
 document.getElementById('btn-refresh-waqi').addEventListener('click', refreshWaqiLive);
 
 // ---------------- 2. FIREBASE REALTIME VISITOR CHECK-IN & SENSOR BRIDGE ----------------
-let visitors = [];
-
-function renderVisitors() {
-    const list = document.getElementById('visitor-log-list');
-    list.innerHTML = '';
-    visitors.slice().reverse().forEach(v => {
-        const row = document.createElement('div');
-        row.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200';
-        const left = document.createElement('div');
-        const nm = document.createElement('div');
-        nm.className = 'font-extrabold text-sm text-[#073B4C]';
-        nm.textContent = v.name + ' • ' + v.city;
-        const rl = document.createElement('div');
-        rl.className = 'text-xs text-[#118AB2] font-semibold';
-        rl.textContent = v.role;
-        left.appendChild(nm); left.appendChild(rl);
-        const tm = document.createElement('span');
-        tm.className = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold';
-        tm.textContent = v.time;
-        row.appendChild(left); row.appendChild(tm);
-        list.appendChild(row);
-    });
-    document.getElementById('vis-total-count').textContent = 'Toplam Kayıt: ' + visitors.length;
-    document.getElementById('hdr-visitor-badge').textContent = 'Canlı İzleyen: ' + visitors.length;
-}
-
 // EXACT UNCHANGED HARDWARE CIRCUIT FIREBASE CONFIG & CLOUD FIRESTORE LISTENERS (SDK 10.12.2)
 const firebaseConfig = {
     apiKey: "AIzaSyBvJNWLHjMqlhAdZXSBqHQuPNnnImNZd4Q",
@@ -593,14 +591,19 @@ async function initHardwareFirestoreBridge() {
                 if (statusEl) {
                     statusEl.textContent = '🟡 Firestore Oturumu Açık (biqalgco2-hava-istasyonu) • Devreden son kayıt bekleniyor';
                 }
+                window.bnVisitors?.connect(app, user.uid);
                 startHardwareRealtimeListeners(fsMod);
             } else {
-                authMod.signInAnonymously(auth).catch(() => {});
+                window.bnVisitors?.disconnect();
+                authMod.signInAnonymously(auth).catch(() => {
+                    if (statusEl) statusEl.textContent = 'Firebase oturumu açılamadı. ESP32 bağlantısı doğrulanamadı.';
+                    window.bnVisitors?.unavailable();
+                });
             }
         });
     } catch (err) {
         if (statusEl) {
-            statusEl.textContent = 'Firebase Bulut Durumu: Doğrulanmış yerel telemetri modu aktif';
+            statusEl.textContent = 'Firebase bağlantısı kurulamadı. ESP32 verisi bekleniyor.';
         }
     }
 }
@@ -689,60 +692,10 @@ function startHardwareRealtimeListeners(fsMod) {
         }, () => {});
     } catch (e) {}
 
-    // 3. LIVE VISITOR CHECK-IN COLLECTION IN SAME FIRESTORE NAMESPACE: artifacts/default-app-id/public/data/visitors
-    try {
-        const visQuery = query(
-            collection(firestoreDb, 'artifacts', 'default-app-id', 'public', 'data', 'visitors'),
-            orderBy('createdAt', 'desc'),
-            limit(15)
-        );
-        onSnapshot(visQuery, (snap) => {
-            const remote = [];
-            snap.forEach((d) => {
-                const v = d.data();
-                if (v && v.name) remote.push(v);
-            });
-            if (remote.length > 0) {
-                visitors = remote.reverse();
-                renderVisitors();
-            }
-        }, () => {});
-    } catch (e) {}
 }
 
-document.getElementById('visitor-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const nameEl = document.getElementById('vis-name');
-    const nm = nameEl.value.trim();
-    if (!nm) return;
-    const entry = {
-        name: nm,
-        role: document.getElementById('vis-role').value,
-        city: document.getElementById('vis-city').value,
-        time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-    };
-    visitors.push(entry);
-    try { localStorage.setItem('bn_last_visitor', JSON.stringify(entry)); } catch (err) {}
-    renderVisitors();
-    nameEl.value = '';
-    if (firestoreDb && firestoreMod) {
-        try {
-            await firestoreMod.addDoc(
-                firestoreMod.collection(firestoreDb, 'artifacts', 'default-app-id', 'public', 'data', 'visitors'),
-                { ...entry, createdAt: firestoreMod.serverTimestamp() }
-            );
-            document.getElementById('fb-conn-status').textContent = '🟢 Giriş kaydınız Firebase Firestore bulutuna yazıldı (' + entry.time + ')';
-        } catch (err) {
-            document.getElementById('fb-conn-status').textContent = 'Giriş kaydınız canlı oturuma eklendi (' + entry.time + ')';
-        }
-    }
-    notify('Hoş geldiniz! Giriş kaydınız canlı izleme listesine eklendi.');
-});
-
-document.getElementById('btn-open-checkin').addEventListener('click', () => {
-    document.getElementById('firebase-visitors').scrollIntoView({ behavior: 'smooth' });
-    document.getElementById('vis-name').focus();
-});
+// The presence module runs independently of the 3D and chart libraries.
+window.addEventListener('DOMContentLoaded', initHardwareFirestoreBridge, { once: true });
 
 // ---------------- 3. 3-ARCH ROUNDED A-FRAME THREE.JS CAD STUDIO ----------------
 (function initThreeStudio() {
@@ -751,7 +704,19 @@ document.getElementById('btn-open-checkin').addEventListener('click', () => {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x06202a);
     const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    let renderer;
+    try {
+        renderer = new THREE.WebGLRenderer({ antialias: true });
+    } catch {
+        // Keep the rest of the page running on browsers without a WebGL context.
+        const preview = document.querySelector('.zoom-card img[alt="Perspektif"]')?.cloneNode(false);
+        if (preview) {
+            preview.className = 'w-full h-full object-contain';
+            preview.alt = '3B modelin perspektif görseli (WebGL kullanılamıyor)';
+            container.appendChild(preview);
+        }
+        return;
+    }
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     container.appendChild(renderer.domElement);
@@ -1108,8 +1073,6 @@ document.getElementById('chat-form').addEventListener('submit', (e) => {
 
 window.addEventListener('DOMContentLoaded', () => {
     initTurkeyMap();
-    renderVisitors();
-    initHardwareFirestoreBridge();
     renderLiveDashboard(activeTelemetry);
 });
 </script>
