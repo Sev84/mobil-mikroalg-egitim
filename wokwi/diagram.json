@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "author": "BİYO-NEFES",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {
+        "env": "micropython-20231227-v1.22.0"
+      }
+    },
+    {
+      "type": "wokwi-dht22",
+      "id": "dht",
+      "top": -65,
+      "left": 245,
+      "attrs": {
+        "temperature": "23.6",
+        "humidity": "51"
+      }
+    },
+    {
+      "type": "wokwi-photoresistor-sensor",
+      "id": "ldr",
+      "top": 95,
+      "left": -228,
+      "attrs": {
+        "lux": "235"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "gas",
+      "top": -77,
+      "left": -215,
+      "attrs": {
+        "value": "390",
+        "label": "Gaz / ADC"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "tds",
+      "top": 158,
+      "left": 251,
+      "attrs": {
+        "value": "560",
+        "label": "TDS / ADC"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "dht:VCC",
+      "esp:3V3",
+      "red",
+      [
+        "v19.2",
+        "h-96",
+        "v-96"
+      ]
+    ],
+    [
+      "dht:SDA",
+      "esp:4",
+      "green",
+      [
+        "v28.8",
+        "h-38.4"
+      ]
+    ],
+    [
+      "dht:GND",
+      "esp:GND.2",
+      "black",
+      [
+        "v9.6",
+        "h38.4",
+        "v-134.4"
+      ]
+    ],
+    [
+      "gas:VCC",
+      "esp:3V3",
+      "red",
+      [
+        "v9.6",
+        "h67.2"
+      ]
+    ],
+    [
+      "gas:GND",
+      "esp:GND.1",
+      "black",
+      [
+        "v28.8",
+        "h86.4"
+      ]
+    ],
+    [
+      "gas:SIG",
+      "esp:34",
+      "orange",
+      [
+        "v19.2",
+        "h115.2"
+      ]
+    ],
+    [
+      "ldr:VCC",
+      "esp:3V3",
+      "red",
+      [
+        "h19.2"
+      ]
+    ],
+    [
+      "ldr:GND",
+      "esp:GND.1",
+      "black",
+      [
+        "h28.8"
+      ]
+    ],
+    [
+      "ldr:AO",
+      "esp:35",
+      "blue",
+      [
+        "h48"
+      ]
+    ],
+    [
+      "tds:VCC",
+      "esp:3V3",
+      "red",
+      [
+        "v57.6",
+        "h-355.2"
+      ]
+    ],
+    [
+      "tds:GND",
+      "esp:GND.1",
+      "black",
+      [
+        "v38.4",
+        "h-316.8"
+      ]
+    ],
+    [
+      "tds:SIG",
+      "esp:32",
+      "purple",
+      [
+        "v48",
+        "h-336"
+      ]
+    ]
+  ],
+  "dependencies": {}
+}

@@ -128,6 +128,7 @@ async function start() {
     } catch { fail(s); }
 }
 function disconnect() {
+    window.bnStats?.offline();
     ticket++;
     stop();
     remote?.offState?.();
@@ -159,8 +160,8 @@ async function connect(app, uid) {
         c.offState = sdk.onValue(sdk.ref(db, '.info/connected'), snap => {
             if (remote !== c) return;
             c.online = snap.val() === true;
-            if (c.online) start();
-            else stop();
+            if (c.online) { start(); window.bnStats?.connect(sdk, db, () => offset); }
+            else { stop(); window.bnStats?.offline(); }
             render();
         }, () => { if (remote === c) { disconnect(); unavailable(); } });
     } catch { if (id === ticket) { disconnect(); unavailable(); } }
