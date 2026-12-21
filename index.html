@@ -1,656 +1,118 @@
-<!DOCTYPE html>
-<html lang="tr" class="scroll-smooth">
+<!doctype html>
+<html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BIQ-Alg 0CO2: Hava Kalitesi Paneli</title>
-    
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;900&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
-    
-    <style>
-        body { font-family: 'Roboto', sans-serif; background-color: #f8f9fa; color: #073B4C; }
-        .font-heading { font-family: 'Montserrat', sans-serif; }
-        .chart-container { position: relative; width: 100%; max-width: 550px; margin: auto; height: 320px; }
-        @media (min-width: 768px) { .chart-container { height: 400px; } }
-        .kpi-card { background: #ffffff; border-radius: 0.75rem; padding: 1rem; text-align: center; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1); }
-        .nav-link.active { color: #118AB2; font-weight: 700; }
-        [title]:hover { cursor: help; }
-        .analysis-card {
-            background: linear-gradient(135deg, #073B4C 0%, #118AB2 100%);
-            color: white;
-        }
-        .analysis-content {
-            text-align: left;
-            padding-left: 1rem;
-            padding-right: 1rem;
-        }
-        .chat-message { margin-bottom: 1rem; display: flex; }
-        .chat-message.user { justify-content: flex-end; }
-        .chat-message.ai { justify-content: flex-start; }
-        .chat-message p { padding: 0.75rem 1.25rem; border-radius: 1.25rem; max-width: 85%; text-align: left; line-height: 1.5; }
-        .chat-message.user p { background-color: #118AB2; color: white; border-bottom-right-radius: 0.25rem; }
-        .chat-message.ai p { background-color: #E9ECEF; color: #073B4C; border-bottom-left-radius: 0.25rem; }
-        #chat-submit:disabled { background-color: #9ca3af; cursor: not-allowed; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d3746">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://firestore.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>BİYO-NEFES · Hava istasyonu ve çadır modeli</title>
+<meta name="description" content="BİYO-NEFES ölçüm arşivini keşfedin, dört çadır senaryosunu karşılaştırın ve üç kemerli hava istasyonunu üç boyutlu inceleyin.">
+<link rel="icon" href="./r13/yaprak.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./r13/style.css?v=21316fef1f">
 </head>
-
-<body class="antialiased">
-
-    <header class="bg-white/95 backdrop-blur-sm sticky top-0 z-50 shadow-md">
-        <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
-            <a href="#hero" class="flex items-center">
-                <img src="logo111.png" alt="BIQ-Alg 0CO2 Proje Logosu" class="h-12 w-auto" onerror="this.onerror=null; this.src='https://placehold.co/150x50/FFFFFF/073B4C?text=BiQ-Alg+0CO2';">
-            </a>
-            <div class="hidden md:flex items-center space-x-8">
-                <a href="#problem-solution" class="nav-link text-gray-600 hover:text-[#118AB2] font-semibold transition-colors">Çözüm</a>
-                <a href="#technology" class="nav-link text-gray-600 hover:text-[#118AB2] font-semibold transition-colors">Teknoloji</a>
-                <a href="#live-data" class="nav-link text-gray-600 hover:text-[#118AB2] font-semibold transition-colors">Canlı Veri</a>
-                <a href="#city-comparison" class="nav-link text-gray-600 hover:text-[#118AB2] font-semibold transition-colors">Karşılaştırma</a>
-                <a href="#ai-chat-section" class="nav-link text-gray-600 hover:text-[#118AB2] font-semibold transition-colors">Yapay Zeka</a>
-            </div>
-        </nav>
-    </header>
-
-    <main>
-        <section id="hero" class="py-20 md:py-32" style="background: linear-gradient(135deg, #118AB2 0%, #06D6A0 100%);">
-            <div class="container mx-auto px-6 text-center text-white">
-                <h1 class="text-4xl md:text-6xl font-bold font-heading mb-4 tracking-tight">Afet Sonrası Temiz Nefes: <br> BIQ-Alg 0CO2</h1>
-                <p class="text-lg md:text-xl max-w-3xl mx-auto opacity-90">
-                    Doğanın en güçlü savaşçıları olan mikroalgler ile afet bölgelerine anında hava kalitesi, sürdürülebilir enerji ve umut taşıyan mobil eğitim istasyonunu keşfedin.
-                </p>
-            </div>
-        </section>
-
-        <section id="problem-solution" class="py-16 md:py-24">
-            <div class="container mx-auto px-6">
-                <div class="text-center mb-12 md:mb-16">
-                    <h2 class="text-3xl md:text-4xl font-bold font-heading text-[#073B4C]">Görünmez Tehlikeye Karşı Biyolojik Kalkan</h2>
-                </div>
-                <div class="grid md:grid-cols-3 gap-8 items-center text-center">
-                    <div class="bg-white p-8 rounded-xl shadow-lg">
-                        <h3 class="font-heading text-2xl font-bold text-[#FF6B6B] mb-3">GELENEKSEL YÖNTEMLER</h3>
-                        <p class="text-gray-600">Enerji yoğun, maliyetli ve sadece partikül filtreler. CO₂ yakalama veya O₂ üretme yetenekleri yoktur.</p>
-                    </div>
-                    <div class="p-8">
-                         <div class="text-6xl md:text-8xl font-black text-[#118AB2] font-heading">50x</div>
-                         <p class="font-bold text-xl mt-2 text-[#073B4C]">DAHA VERİMLİ</p>
-                         <p class="text-gray-600 mt-1">Mikroalgler, karasal bitkilere göre 10 ila 50 kat daha verimli CO₂ yakalar.</p>
-                    </div>
-                    <div class="bg-white p-8 rounded-xl shadow-lg">
-                        <h3 class="font-heading text-2xl font-bold text-[#06D6A0] mb-3">MİKROALG ÇÖZÜMÜ</h3>
-                        <p class="text-gray-600">Havayı temizler, oksijen üretir ve döngüsel ekonomi için değerli biyokütle oluşturur.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="technology" class="py-16 md:py-24 bg-gray-100">
-            <div class="container mx-auto px-6">
-                <div class="text-center mb-12 md:mb-16">
-                    <h2 class="text-3xl md:text-4xl font-bold font-heading text-[#073B4C]">Hava Arıtmanın Kalbi: Fotobiyoreaktör (FBR) Teknolojileri</h2>
-                    <p class="mt-4 text-lg text-[#073B4C] max-w-3xl mx-auto">
-                        Mikroalglerin gücünü en verimli şekilde kullanmak için farklı reaktör tasarımları mevcuttur. Her birinin kendine özgü avantajları ve performans metrikleri bulunur. Projemiz, mobilite ve verimliliği birleştiren Dikey Tübüler FBR tasarımını temel alır.
-                    </p>
-                </div>
-                <div class="grid md:grid-cols-2 gap-8 items-center">
-                    <div class="chart-container">
-                        <canvas id="pbrPerformanceChart"></canvas>
-                    </div>
-                    <div id="pbr-info" class="space-y-4">
-                        <div class="bg-white p-6 rounded-lg shadow-md transition-all duration-300">
-                             <h3 class="text-xl font-bold font-heading mb-2 text-[#118AB2]">Dikey Tübüler FBR (Projemizin Seçimi)</h3>
-                            <p class="text-gray-600">Kompakt yapısıyla mobil uygulamalar için idealdir. Kontrollü ortamı sayesinde yüksek verimlilik ve stabilite sunar. Az yer kaplar ve afet bölgelerinde hızla kurulabilir.</p>
-                        </div>
-                         <div class="bg-white p-6 rounded-lg shadow-md transition-all duration-300 opacity-70">
-                             <h3 class="text-xl font-bold font-heading mb-2 text-[#073B4C]">Düz Panel FBR</h3>
-                            <p class="text-gray-600">Yüksek ışık verimliliği sağlar ancak genellikle daha büyük ve sabit kurulumlar için uygundur.</p>
-                        </div>
-                         <div class="bg-white p-6 rounded-lg shadow-md transition-all duration-300 opacity-70">
-                             <h3 class="text-xl font-bold font-heading mb-2 text-[#073B4C]">Açık Havuz Sistemleri</h3>
-                            <p class="text-gray-600">Düşük maliyetlidir ancak kirlenme riski yüksek ve verimliliği düşüktür.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="live-data" class="py-16 md:py-24 bg-gray-100">
-            <div class="container mx-auto px-6">
-                <div class="text-center mb-12 md:mb-16">
-                    <h2 class="text-3xl md:text-4xl font-bold font-heading text-[#073B4C]">Cihazdan Gelen Canlı Veriler</h2>
-                    <p class="mt-4 text-lg text-[#073B4C] max-w-3xl mx-auto">
-                        BIQ-Alg 0CO2 istasyonundan gelen gerçek zamanlı sensör verilerini buradan takip edin.
-                    </p>
-                </div>
-                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8 text-center">
-                    <div class="kpi-card p-4"><h4 class="font-bold text-gray-500 text-sm">CO₂ SEVİYESİ</h4><p id="kpi-co2" class="text-3xl font-black text-[#118AB2] mt-1">--- <span class="text-lg">ppm</span></p></div>
-                    <div class="kpi-card p-4"><h4 class="font-bold text-gray-500 text-sm">HAVA KALİTESİ</h4><p id="kpi-air-quality" class="text-3xl font-black text-[#06D6A0] mt-1">---</p></div>
-                    <div class="kpi-card p-4"><h4 class="font-bold text-gray-500 text-sm">IŞIK ŞİDDETİ</h4><p id="kpi-light" class="text-3xl font-black text-[#FFD166] mt-1">--- <span class="text-lg">lux</span></p></div>
-                    <div class="kpi-card p-4"><h4 class="font-bold text-gray-500 text-sm">SICAKLIK</h4><p id="kpi-temp" class="text-3xl font-black text-[#FF6B6B] mt-1">-- <span class="text-lg">°C</span></p></div>
-                    <div class="kpi-card p-4"><h4 class="font-bold text-gray-500 text-sm">NEM</h4><p id="kpi-humidity" class="text-3xl font-black text-[#118AB2] mt-1">-- <span class="text-lg">%</span></p></div>
-                    <div class="kpi-card p-4"><h4 class="font-bold text-gray-500 text-sm">SU KALİTESİ (TDS)</h4><p id="kpi-tds" class="text-3xl font-black text-[#EF476F] mt-1">--- <span class="text-lg">ppm</span></p></div>
-                </div>
-                
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-                    <div class="bg-white p-6 rounded-xl shadow-lg"><h3 class="text-xl font-bold font-heading text-center mb-4 text-[#073B4C]">CO₂ Seviyesi Trendi</h3><div class="chart-container" style="height: 300px;"><canvas id="co2Chart"></canvas></div></div>
-                    <div class="bg-white p-6 rounded-xl shadow-lg"><h3 class="text-xl font-bold font-heading text-center mb-4 text-[#073B4C]">Su Kalitesi Trendi (TDS)</h3><div class="chart-container" style="height: 300px;"><canvas id="tdsChart"></canvas></div></div>
-                    <div class="bg-white p-6 rounded-xl shadow-lg"><h3 class="text-xl font-bold font-heading text-center mb-4 text-[#073B4C]">Işık Şiddeti Trendi</h3><div class="chart-container" style="height: 300px;"><canvas id="lightChart"></canvas></div></div>
-                    <div class="bg-white p-6 rounded-xl shadow-lg"><h3 class="text-xl font-bold font-heading text-center mb-4 text-[#073B4C]">Sıcaklık ve Nem Trendi</h3><div class="chart-container" style="height: 300px;"><canvas id="tempHumidityChart"></canvas></div></div>
-                </div>
-                
-                <div class="text-center mb-12">
-                    <button id="download-csv-button" class="bg-[#073B4C] text-white font-bold py-3 px-6 rounded-lg hover:bg-[#118AB2] transition-colors shadow-md">
-                        Grafik Verilerini Kaydet (CSV)
-                    </button>
-                </div>
-
-                <div id="analysis-container" class="p-6 rounded-xl shadow-lg analysis-card">
-                    <h3 class="text-2xl font-bold font-heading text-center mb-4 text-white">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block mr-2 -mt-1"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.94.24q-.15-.48-.4-1.24a5.5 5.5 0 0 0-5.4-4.51H1.5A2.5 2.5 0 0 1-1 11.5v-3A2.5 2.5 0 0 1 1.5 6H2a5.5 5.5 0 0 0 4.88-3.32q.25-.76.4-1.24A2.5 2.5 0 0 1 9.5 2Z"></path><path d="M14.5 2a2.5 2.5 0 0 0-2.5 2.5v15a2.5 2.5 0 0 0 4.94.24q.15-.48.4-1.24a5.5 5.5 0 0 1 5.4-4.51H22.5A2.5 2.5 0 0 0 25 11.5v-3A2.5 2.5 0 0 0 22.5 6H22a5.5 5.5 0 0 1-4.88-3.32q-.25-.76-.4-1.24A2.5 2.5 0 0 0 14.5 2Z"></path></svg>
-                        Yapay Zeka Verimlilik Analizi
-                    </h3>
-                    <div id="efficiency-analysis" class="text-lg text-gray-200 analysis-content">
-                        <p class="text-center">Yeterli veri toplanıyor...</p>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-        
-        <section id="city-comparison" class="py-16 md:py-24">
-            <div class="container mx-auto px-6">
-                <div class="text-center mb-12 md:mb-16">
-                    <h2 class="text-3xl md:text-4xl font-bold font-heading text-[#073B4C]">Deprem Bölgeleri Hava Kalitesi Karşılaştırması</h2>
-                    <p class="mt-4 text-lg text-[#073B4C] max-w-3xl mx-auto">
-                        BIQ-Alg istasyonunun (İstanbul) anlık hava temizleme performansını, diğer deprem bölgesi şehirlerinin genel durumuyla karşılaştırın.
-                    </p>
-                </div>
-                <div class="overflow-x-auto bg-white rounded-xl shadow-lg mb-8">
-                    <table class="w-full text-left">
-                        <thead class="bg-[#073B4C] text-white">
-                            <tr>
-                                <th class="p-4 font-bold uppercase tracking-wider">Şehir</th>
-                                <th class="p-4 font-bold uppercase tracking-wider">Hava Kalite İndeksi (HKİ)</th>
-                                <th class="p-4 font-bold uppercase tracking-wider">Durum</th>
-                                <th class="p-4 font-bold uppercase tracking-wider">Ana Kirletici</th>
-                                <th class="p-4 font-bold uppercase tracking-wider">Ölçüm Tarihi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="comparison-table-body" class="divide-y divide-gray-200">
-                             <tr><td colspan="5" class="p-8 text-center text-gray-500">Veriler yükleniyor...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                
-                <div class="mt-6 p-4 bg-blue-100 border-l-4 border-blue-500 text-blue-800 rounded-r-lg">
-                    <h4 class="font-bold">Veri Kaynağı Hakkında</h4>
-                    <p class="text-sm mt-1">Karşılaştırma verileri, dünya genelinde 30,000'den fazla istasyondan veri toplayan kâr amacı gütmeyen bir kuruluş olan <strong>World Air Quality Index Project</strong> tarafından sağlanmaktadır. Bu platform, vatandaşların yaşadıkları yerdeki hava kirliliği hakkında bilinçlenmesine yardımcı olmayı hedefler.</p>
-                </div>
-            </div>
-        </section>
-
-        <section id="ai-chat-section" class="py-16 md:py-24 bg-gray-100">
-             <div class="container mx-auto px-6">
-                <div class="bg-white p-6 rounded-xl shadow-lg max-w-4xl mx-auto">
-                    <h3 class="text-2xl font-bold font-heading text-center mb-4 text-[#073B4C]">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block mr-2 -mt-1"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path><path d="m15 5 4 4"></path></svg>
-                        Yapay Zeka Asistanı ile Sohbet Edin
-                    </h3>
-                    <div id="chat-container" class="h-80 overflow-y-auto p-4 border rounded-lg mb-4 bg-gray-50">
-                        <div class="chat-message ai">
-                            <p>Merhaba! Ben BIQ-Alg asistanıyım. Projemiz veya anlık sensör verileri hakkında merak ettiklerinizi sorabilirsiniz.</p>
-                        </div>
-                    </div>
-                    <form id="chat-form" class="flex gap-2">
-                        <input type="text" id="chat-input" placeholder="Sorunuzu buraya yazın..." class="flex-grow p-3 border rounded-lg focus:ring-2 focus:ring-[#118AB2] focus:outline-none">
-                        <button type="submit" id="chat-submit" class="bg-[#073B4C] text-white font-bold py-2 px-5 rounded-lg hover:bg-[#118AB2] transition-colors flex items-center justify-center">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </section>
-
-        <section id="summary-table-section" class="py-16 md:py-24">
-            <div class="container mx-auto px-6">
-                <div class="text-center mb-12 md:mb-16">
-                    <h2 class="text-3xl md:text-4xl font-bold font-heading text-[#073B4C]">Projenin Öne Çıkan Yönleri</h2>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left rounded-lg shadow-lg overflow-hidden">
-                        <thead class="bg-[#118AB2] text-white">
-                            <tr>
-                                <th class="p-4 font-bold uppercase tracking-wider w-1/3">Özellik / Alan</th>
-                                <th class="p-4 font-bold uppercase tracking-wider">Açıklama ve Hedef</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-200 bg-white">
-                            <tr class="hover:bg-gray-50">
-                                <td class="p-4 font-semibold text-[#073B4C]">Problem Odaklı Geliştirme</td>
-                                <td class="p-4 text-gray-700">Türkiye'de yaşanılan 6 Şubat deprem felaketindeki atmosfer verileri toplanmış ve sistemin geliştirilmesinde bu verilerden yararlanılmıştır. (Kaynak: MGM, Akademik Yayınlar).</td>
-                            </tr>
-                            <tr class="hover:bg-gray-50">
-                                <td class="p-4 font-semibold text-[#073B4C]">Mobilite ve Anlık Analiz</td>
-                                <td class="p-4 text-gray-700">İstasyon mobil bir yapıdadır. Geliştirilen sistem, afet bölgesindeki atmosfer verilerini (CO₂, PM2.5 vb.) anlık olarak analiz eder, bölgedeki hava kalitesi hakkında bilgi verir ve bu verileri kayıt altına alır.</td>
-                            </tr>
-                            <tr class="hover:bg-gray-50">
-                                <td class="p-4 font-semibold text-[#073B4C]">Çok Yönlü Fayda</td>
-                                <td class="p-4 text-gray-700">Sistem; afetzedeler için deneyimsel öğrenme ortamı oluşturur, hava kalitesini iyileştirir, ürettiği biyokütle ile döngüsel ekonomiye katkıda bulunur ve ürettiği oksijen ile daha sağlıklı bir yaşam ortamı sağlar.</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <footer class="bg-[#073B4C] text-white py-8">
-        <div class="container mx-auto px-6 text-center">
-            <p>&copy; 2025 BIQ-Alg 0CO2 Projesi. Tüm Hakları Saklıdır.</p>
-        </div>
-    </footer>
-    
-    <div id="message-box" class="message-box"></div>
-
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-        import { getFirestore, doc, collection, query, orderBy, limit, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-        document.addEventListener('DOMContentLoaded', function () {
-            
-            const AQI_API_TOKEN = "08039ad9c3603305b99fc2bcaf155da6e0bfdc31"; 
-            const CITIES = ["Hatay", "Van", "Kahramanmaraş", "Gaziantep", "Eskişehir", "Mersin", "Ankara", "Izmir", "Bursa", "Zonguldak"];
-            const GEMINI_API_KEY = "AIzaSyAi_Qin7zArgbPUIKXi8NudhmIt-75FxpU";
-            
-            const firebaseConfig = {
-                apiKey: "AIzaSyBvJNWLHjMqlhAdZXSBqHQuPNnnImNZd4Q",
-                authDomain: "biqalgco2-hava-istasyonu.firebaseapp.com",
-                databaseURL: "https://biqalgco2-hava-istasyonu-default-rtdb.firebaseio.com",
-                projectId: "biqalgco2-hava-istasyonu",
-                storageBucket: "biqalgco2-hava-istasyonu.appspot.com",
-                messagingSenderId: "1014289654311",
-                appId: "1:1014289654311:web:e37e2a3ffe78a3cc4ba402"
-            };
-            
-            let db;
-            let lastHistoryData = [];
-            let latestSensorData = null;
-            let allCityData = [];
-            let chatHistory = []; 
-
-            try {
-                const app = initializeApp(firebaseConfig);
-                db = getFirestore(app);
-                const auth = getAuth(app);
-                onAuthStateChanged(auth, (user) => {
-                    if (user) {
-                        startRealtimeListeners();
-                        loadExternalCityData();
-                        setupAiChat();
-                    } else {
-                        signInAnonymously(auth);
-                    }
-                });
-            } catch(e) { console.error("Firebase başlatma hatası:", e); }
-            
-            const POLLUTANT_INFO = {
-                pm25: "İnce Partikül Madde (PM2.5)",
-                pm10: "Kaba Partikül Madde (PM10)",
-                o3: "Ozon (O₃)",
-                no2: "Azot Dioksit (NO₂)",
-                so2: "Kükürt Dioksit (SO₂)",
-                co: "Karbon Monoksit (CO)"
-            };
-
-            function getAqiStatus(aqi) {
-                if (aqi <= 50) return { text: 'İyi', color: 'bg-green-500', textColor: 'text-green-700' };
-                if (aqi <= 100) return { text: 'Orta', color: 'bg-yellow-500', textColor: 'text-yellow-700' };
-                if (aqi <= 150) return { text: 'Hassas', color: 'bg-orange-500', textColor: 'text-orange-700' };
-                if (aqi <= 200) return { text: 'Sağlıksız', color: 'bg-red-500', textColor: 'text-red-700' };
-                if (aqi <= 300) return { text: 'Çok Sağlıksız', color: 'bg-purple-700', textColor: 'text-purple-700' };
-                return { text: 'Tehlikeli', color: 'bg-red-900', textColor: 'text-red-900' };
-            }
-            
-            function getAirQualityStatus(co2) {
-                if (co2 <= 0) return { text: "---", color: "text-gray-500" };
-                if (co2 <= 1000) return { text: "İyi", color: "text-[#06D6A0]" };
-                if (co2 <= 2000) return { text: "Orta", color: "text-yellow-500" };
-                return { text: "Kötü", color: "text-red-500" };
-            }
-
-            async function fetchAirQualityData(city) {
-                try {
-                    const response = await fetch(`https://api.waqi.info/feed/${city}/?token=${AQI_API_TOKEN}`);
-                    if (!response.ok) return null;
-                    const jsonResponse = await response.json();
-                    return jsonResponse.data;
-                } catch (error) {
-                    console.error(`Hata (${city}):`, error);
-                    return null;
-                }
-            }
-
-            async function loadExternalCityData() {
-                const tableBody = document.getElementById('comparison-table-body');
-                if (!tableBody) return;
-                
-                const istanbulPromise = fetchAirQualityData('Istanbul');
-                const otherCitiesPromises = CITIES.map(city => fetchAirQualityData(city));
-                
-                const [istanbulData, ...otherCitiesData] = await Promise.all([istanbulPromise, ...otherCitiesPromises]);
-                
-                allCityData = [{city: 'Istanbul', data: istanbulData}, ...CITIES.map((city, i) => ({city, data: otherCitiesData[i]}))];
-                
-                updateComparisonTable();
-            }
-
-            function updateComparisonTable() {
-                const tableBody = document.getElementById('comparison-table-body');
-                if (!tableBody) return;
-                tableBody.innerHTML = '';
-
-                // Önce BIQ-Alg istasyonunu ekle
-                if (latestSensorData) {
-                    const localStatus = getAirQualityStatus(latestSensorData.co2);
-                    const istanbulData = allCityData.find(c => c.city === 'Istanbul')?.data;
-                    const mainPollutant = istanbulData ? (POLLUTANT_INFO[istanbulData.dominentpol] || istanbulData.dominentpol.toUpperCase()) : 'CO₂';
-                    const measurementDate = latestSensorData.timestamp?.toDate ? latestSensorData.timestamp.toDate().toLocaleString('tr-TR') : '...';
-
-                    tableBody.innerHTML += `
-                        <tr class="bg-blue-50">
-                            <td class="p-4 font-semibold text-[#073B4C]">BIQ-Alg İstasyonu (İstanbul)</td>
-                            <td class="p-4 font-bold text-lg">${parseFloat(latestSensorData.co2).toFixed(2)}</td>
-                            <td class="p-4"><span class="px-3 py-1 text-sm font-bold rounded-full ${localStatus.color.replace('text', 'bg').replace('-500', '-200')} ${localStatus.color}">${localStatus.text}</span></td>
-                            <td class="p-4 text-gray-700">${mainPollutant}</td>
-                            <td class="p-4 text-gray-700">${measurementDate}</td>
-                        </tr>
-                    `;
-                }
-
-                // Sonra diğer şehirleri ekle
-                allCityData.forEach(cityData => {
-                    const { city, data } = cityData;
-                    const row = document.createElement('tr');
-                    row.className = 'hover:bg-gray-50';
-                    let rowContent = `<td class="p-4 font-semibold text-[#073B4C]">${city}</td>`;
-                    if (data && data.aqi) {
-                        const status = getAqiStatus(data.aqi);
-                        const pollutantCode = (data.dominentpol || '-').toLowerCase();
-                        const pollutantDescription = POLLUTANT_INFO[pollutantCode] || 'Baskın kirletici';
-                        const measurementTime = data.time?.s ? new Date(data.time.s).toLocaleString('tr-TR') : '-';
-                        rowContent += `
-                            <td class="p-4 font-bold text-lg">${data.aqi}</td>
-                            <td class="p-4"><span class="px-3 py-1 text-sm text-white rounded-full ${status.color}">${status.text}</span></td>
-                            <td class="p-4 text-gray-700"><span title="${pollutantDescription}">${pollutantCode.toUpperCase()}</span></td>
-                            <td class="p-4 text-gray-700">${measurementTime}</td>
-                        `;
-                    } else {
-                        rowContent += `<td colspan="4" class="p-4 text-red-500">Veri alınamadı.</td>`;
-                    }
-                    row.innerHTML = rowContent;
-                    tableBody.appendChild(row);
-                });
-            }
-            
-            const createChart = (ctx, datasets, suggestedMin, suggestedMax) => {
-                if (!ctx) return null;
-                return new Chart(ctx, { 
-                    type: 'line', 
-                    data: { labels: [], datasets: datasets }, 
-                    options: { 
-                        animation: false, 
-                        responsive: true, 
-                        maintainAspectRatio: false, 
-                        scales: { 
-                            x: { type: 'time', time: { unit: 'second', displayFormats: { second: 'HH:mm:ss' } }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 10 }}, 
-                            y: { beginAtZero: false, suggestedMin: suggestedMin, suggestedMax: suggestedMax }
-                        }, 
-                        plugins: { legend: { display: true } } 
-                    } 
-                });
-            };
-
-            const tempHumidityChart = createChart(document.getElementById('tempHumidityChart')?.getContext('2d'), [{ label: 'Sıcaklık (°C)', data: [], borderColor: '#FF6B6B', tension: 0.2 }, { label: 'Nem (%)', data: [], borderColor: '#118AB2', tension: 0.2 }], 10, 40);
-            const co2Chart = createChart(document.getElementById('co2Chart')?.getContext('2d'), [{ label: 'CO₂ (ppm)', data: [], borderColor: '#06D6A0', tension: 0.2, fill: { target: 'origin', above: 'rgba(6, 214, 160, 0.1)'} }], 300, 2000);
-            const tdsChart = createChart(document.getElementById('tdsChart')?.getContext('2d'), [{ label: 'TDS (ppm)', data: [], borderColor: '#EF476F', tension: 0.2, fill: { target: 'origin', above: 'rgba(239, 71, 111, 0.1)'} }], 50, 600);
-            const lightChart = createChart(document.getElementById('lightChart')?.getContext('2d'), [{ label: 'Işık (lux)', data: [], borderColor: '#FFD166', tension: 0.2, fill: { target: 'origin', above: 'rgba(255, 209, 102, 0.1)'} }], 200, 900);
-
-            function updateAllCharts(history) {
-                lastHistoryData = history;
-                const labels = [], tempData = [], humData = [], co2Data = [], tdsData = [], lightData = []; 
-                history.forEach(dp => {
-                    if (dp.timestamp && dp.timestamp.toDate) {
-                        const timestamp = dp.timestamp.toDate();
-                        labels.push(timestamp);
-                        tempData.push(isNaN(dp.temperature) ? null : parseFloat(dp.temperature));
-                        humData.push(isNaN(dp.humidity) ? null : parseFloat(dp.humidity));
-                        co2Data.push(isNaN(dp.co2) ? null : parseFloat(dp.co2));
-                        tdsData.push(isNaN(dp.tds_value) ? null : parseFloat(dp.tds_value));
-                        lightData.push(isNaN(dp.light_value) ? null : parseFloat(dp.light_value));
-                    }
-                });
-                if(tempHumidityChart) {
-                    tempHumidityChart.data.labels = labels;
-                    tempHumidityChart.data.datasets[0].data = tempData;
-                    tempHumidityChart.data.datasets[1].data = humData;
-                    tempHumidityChart.update();
-                }
-                if(co2Chart){
-                    co2Chart.data.labels = labels;
-                    co2Chart.data.datasets[0].data = co2Data;
-                    co2Chart.update();
-                }
-                if(tdsChart){
-                    tdsChart.data.labels = labels;
-                    tdsChart.data.datasets[0].data = tdsData;
-                    tdsChart.update();
-                }
-                if(lightChart){
-                    lightChart.data.labels = labels;
-                    lightChart.data.datasets[0].data = lightData;
-                    lightChart.update();
-                }
-                
-                updateEfficiencyAnalysis(history);
-            }
-            
-            function updateEfficiencyAnalysis(history) {
-                const analysisElement = document.getElementById('efficiency-analysis');
-                if (!analysisElement || history.length < 3) {
-                    if(analysisElement) analysisElement.innerHTML = `<p class="text-center">Yeterli veri toplanıyor...</p>`;
-                    return;
-                }
-
-                const avg = (arr) => arr.length > 0 ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
-                const avg_co2 = avg(history.map(d => parseFloat(d.co2)).filter(v => !isNaN(v)));
-                const avg_light = avg(history.map(d => parseFloat(d.light_value)).filter(v => !isNaN(v)));
-                const avg_tds = avg(history.map(d => parseFloat(d.tds_value)).filter(v => !isNaN(v)));
-                const avg_temp = avg(history.map(d => parseFloat(d.temperature)).filter(v => !isNaN(v)));
-
-                let comment = "";
-
-                if (avg_co2 < 1000 && avg_light > 400) {
-                    comment += "• <b>Oksijen Üretimi:</b> Mükemmel! Düşük CO₂ ve yeterli ışık seviyesi, alglerin verimli bir şekilde oksijen ürettiğini gösteriyor.<br><br>";
-                } else if (avg_co2 < 1000) {
-                    comment += "• <b>Oksijen Üretimi:</b> İyi. CO₂ seviyesi düşük, ancak daha fazla ışık ile verimlilik artabilir.<br><br>";
-                } else {
-                    comment += "• <b>Oksijen Üretimi:</b> Orta. CO₂ seviyesi biraz yüksek. Sistem havayı temizlemek için aktif olarak çalışıyor.<br><br>";
-                }
-
-                if (avg_tds > 100 && avg_tds < 500 && avg_light > 400) {
-                    comment += "• <b>Biyokütle Verimliliği:</b> Harika! Su kalitesi (TDS) ve ışık seviyesi, biyokütle üretimi için ideal koşullarda.<br><br>";
-                } else {
-                    comment += "• <b>Biyokütle Verimliliği:</b> Geliştirilebilir. Su kalitesi veya ışık seviyesi, biyokütle üretimi için optimum aralığın dışında olabilir.<br><br>";
-                }
-
-                if (avg_temp > 20 && avg_temp < 30) {
-                    comment += "• <b>Ortam Koşulları:</b> İdeal. Sıcaklık, alglerin sağlıklı gelişimi için uygun aralıkta.";
-                } else {
-                    comment += "• <b>Ortam Koşulları:</b> Dikkat. Sıcaklık, alglerin gelişimi için ideal aralığın dışında.";
-                }
-                
-                analysisElement.innerHTML = comment;
-            }
-
-            function startRealtimeListeners() {
-                const liveDataRef = doc(db, "artifacts/default-app-id/public/data/sensors/current_data");
-                onSnapshot(liveDataRef, (docSnap) => {
-                    if (docSnap.exists()) {
-                        latestSensorData = docSnap.data();
-                        const co2Value = parseFloat(latestSensorData.co2 || 0);
-
-                        document.getElementById('kpi-co2').innerHTML = `${co2Value.toFixed(2)} <span class="text-lg">ppm</span>`;
-                        
-                        const airQuality = getAirQualityStatus(co2Value);
-                        const airQualityElement = document.getElementById('kpi-air-quality');
-                        airQualityElement.textContent = airQuality.text;
-                        airQualityElement.className = `text-3xl font-black mt-1 ${airQuality.color}`; 
-                        
-                        document.getElementById('kpi-light').innerHTML = `${parseFloat(latestSensorData.light_value || 0).toFixed(0)} <span class="text-lg">lux</span>`;
-                        document.getElementById('kpi-temp').innerHTML = `${parseFloat(latestSensorData.temperature || 0).toFixed(1)} <span class="text-lg">°C</span>`;
-                        document.getElementById('kpi-humidity').innerHTML = `${parseFloat(latestSensorData.humidity || 0).toFixed(1)} <span class="text-lg">%</span>`;
-                        document.getElementById('kpi-tds').innerHTML = `${parseFloat(latestSensorData.tds_value || 0).toFixed(1)} <span class="text-lg">ppm</span>`;
-                        
-                        updateComparisonTable();
-                    }
-                });
-                const historyQuery = query(collection(db, "artifacts/default-app-id/public/data/sensor_history"), orderBy("timestamp", "desc"), limit(10));
-                onSnapshot(historyQuery, (querySnapshot) => {
-                    const historyData = querySnapshot.docs.map(doc => doc.data());
-                    updateAllCharts(historyData.reverse());
-                });
-            }
-            
-            function downloadDataAsCSV() {
-                if (lastHistoryData.length === 0) {
-                    alert("İndirilecek veri bulunmuyor.");
-                    return;
-                }
-                let csvContent = "data:text/csv;charset=utf-8,";
-                csvContent += "Tarih,Sıcaklık (°C),Nem (%),CO2 (ppm),TDS (ppm),Işık (lux)\r\n";
-                lastHistoryData.forEach(row => {
-                    const date = row.timestamp.toDate().toLocaleString('tr-TR');
-                    csvContent += `${date},${row.temperature},${row.humidity},${row.co2},${row.tds_value || ''},${row.light_value || ''}\r\n`;
-                });
-                const encodedUri = encodeURI(csvContent);
-                const link = document.createElement("a");
-                link.setAttribute("href", encodedUri);
-                link.setAttribute("download", "sensor_verileri.csv");
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-            }
-            document.getElementById('download-csv-button').addEventListener('click', downloadDataAsCSV);
-
-            function appendChatMessage(message, sender, isThinking = false) {
-                const chatContainer = document.getElementById('chat-container');
-                const messageElement = document.createElement('div');
-                messageElement.classList.add('chat-message', sender);
-                if (isThinking) {
-                    messageElement.innerHTML = `<p class="italic">${message}</p>`;
-                } else {
-                    messageElement.innerHTML = `<p>${message.replace(/\n/g, '<br>')}</p>`;
-                }
-                chatContainer.appendChild(messageElement);
-                chatContainer.scrollTop = chatContainer.scrollHeight;
-                return messageElement;
-            }
-            
-            function setupAiChat() {
-                const chatForm = document.getElementById('chat-form');
-                const chatInput = document.getElementById('chat-input');
-                const chatSubmit = document.getElementById('chat-submit');
-                
-                chatHistory.push({
-                    role: "user",
-                    parts: [{ text: "Sen, BIQ-Alg 0CO2 Temiz Hava İstasyonu için bir yapay zeka asistanısın. Sorulara projenin hedefleri ve sana verilecek anlık sensör verileri bağlamında, bilgilendirici ve pozitif bir tonda cevap ver." }]
-                });
-                 chatHistory.push({
-                    role: "model",
-                    parts: [{ text: "Anlaşıldı. BIQ-Alg projesi asistanı olarak, projenin hedefleri ve bana sağlanan anlık sensör verileri hakkında bilgilendirici ve pozitif yanıtlar vereceğim." }]
-                });
-
-                chatForm.addEventListener('submit', async (e) => {
-                    e.preventDefault();
-                    const userMessage = chatInput.value.trim();
-                    if (!userMessage) return;
-
-                    chatSubmit.disabled = true;
-                    appendChatMessage(userMessage, 'user');
-                    chatInput.value = '';
-                    
-                    const sensorDataContext = latestSensorData 
-                        ? `Anlık Sensör Verileri: CO2=${latestSensorData.co2.toFixed(1)}ppm, Işık=${latestSensorData.light_value.toFixed(0)}lux, Sıcaklık=${latestSensorData.temperature.toFixed(1)}°C, Nem=${latestSensorData.humidity.toFixed(1)}%, TDS=${latestSensorData.tds_value.toFixed(1)}ppm. Bu bilgilere göre kullanıcının şu sorusunu cevapla: "${userMessage}"`
-                        : `Kullanıcının sorusu: "${userMessage}"`;
-
-                    chatHistory.push({ role: "user", parts: [{ text: sensorDataContext }] });
-
-                    const thinkingElement = appendChatMessage('Yapay zeka düşünüyor...', 'ai', true);
-
-                    try {
-                        const payload = { contents: chatHistory };
-                        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`;
-
-                        const response = await fetch(apiUrl, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(payload)
-                        });
-
-                        if (!response.ok) {
-                             throw new Error(`API isteği başarısız oldu. Sunucu yanıtı: ${response.status}`);
-                        }
-
-                        const result = await response.json();
-                        
-                        if (result.candidates && result.candidates.length > 0) {
-                            const aiResponse = result.candidates[0].content.parts[0].text;
-                            thinkingElement.innerHTML = `<p>${aiResponse.replace(/\n/g, '<br>')}</p>`;
-                            chatHistory.push({ role: "model", parts: [{ text: aiResponse }] });
-                        } else {
-                            thinkingElement.innerHTML = `<p>Üzgünüm, bir yanıt alamadım. Lütfen tekrar deneyin.</p>`;
-                        }
-
-                    } catch (error) {
-                        console.error("Yapay zeka sohbet hatası:", error);
-                        thinkingElement.innerHTML = `<p>Üzgünüm, bir hata oluştu. Lütfen ağ bağlantınızı kontrol edin veya daha sonra tekrar deneyin. (Hata: ${error.message})</p>`;
-                    } finally {
-                        chatSubmit.disabled = false;
-                    }
-                });
-            }
-
-            const navLinks = document.querySelectorAll('.nav-link');
-            const sections = document.querySelectorAll('main section');
-            window.addEventListener('scroll', () => { 
-                let current = "hero"; 
-                sections.forEach(section => { 
-                    const sectionTop = section.offsetTop; 
-                    if (window.pageYOffset >= sectionTop - 75) { 
-                        current = section.getAttribute('id'); 
-                    } 
-                }); 
-                navLinks.forEach(link => { 
-                    link.classList.remove('active'); 
-                    if (link.href && link.href.includes(current)) { 
-                        link.classList.add('active'); 
-                    } 
-                }); 
-            });
-
-            const pbrPerformanceChartCtx = document.getElementById('pbrPerformanceChart')?.getContext('2d');
-            if(pbrPerformanceChartCtx) {
-                new Chart(pbrPerformanceChartCtx, { type: 'bar', data: { labels: ['Biyokütle Verimliliği (g/L/gün)', 'Maks. Biyokütle Yoğunluğu (g/L)'], datasets: [{ label: 'Dikey Tübüler FBR', data: [1.65, 20.0], backgroundColor: '#118AB2' }, { label: 'Düz Panel FBR', data: [4.8, 26.6], backgroundColor: '#06D6A0' }, { label: 'Açık Havuz', data: [0.3, 1.5], backgroundColor: '#FFD166' }] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, title: { display: true, text: 'Değer' } } }, plugins: { title: { display: true, text: 'Farklı FBR Teknolojilerinin Performans Karşılaştırması' } } } });
-            }
-        
-        });
-    </script>
+<body>
+<a class="skip" href="#ana">İçeriğe geç</a>
+<header>
+<div class="wrap top">
+<a class="brand" href="#ana"><svg viewBox="0 0 40 40" width="36" height="36" fill="none" aria-hidden="true"><path d="M4 34 17 7Q20 2 23 7L36 34M11 34l9-18 9 18" stroke="#027064" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/><circle cx="20" cy="31" r="4" fill="#d8832a"/></svg>BİYO-NEFES</a>
+<nav aria-label="Bölümler"><a href="#harita">Harita</a><a href="#arsiv">Kayıtlar</a><a href="#model">Çadır modeli</a><a href="#maket">3B istasyon</a><a href="#cihaz">İstasyon verisi</a></nav>
+<span class="version">R13</span>
+</div>
+</header>
+<main id="ana" class="wrap">
+<noscript>Veri seçimi ve üç boyutlu görünüm için JavaScript’i açın. Arşiv açıklamalarını ve örnek haritayı aşağıda okuyabilirsiniz.</noscript>
+<section class="hero" aria-labelledby="title">
+<div><div class="eyebrow">2204-A &nbsp; / &nbsp; Biyoloji &nbsp; / &nbsp; Çevre ve Çevreyi Koruma</div>
+<h1 id="title">Çadırdaki havayı<br>nasıl değerlendiririz?</h1>
+<p>Ön filtre ve mikroalg modülü içeren bir istasyon tasarımını inceleyin. Dış ortam örneklerini, sensör kayıtlarını ve çadır simülasyonunu ayrı ayrı okuyun.</p>
+<div class="row"><a href="#arsiv" id="open108" class="primary">108 saniyeyi incele <span aria-hidden="true">↓</span></a><a class="secondary" href="#maket">3B modeli döndür</a></div>
+</div>
+<figure><img class="render" src="./r13/istasyon.png" fetchpriority="high" width="960" height="812" alt="Üç kemerli istasyonun dijital modeli"><figcaption>İstasyon tasarımı · 3B görünüm</figcaption></figure>
+</section>
+<div class="legend">
+<a href="#harita"><span class="kicker">01 &nbsp; / &nbsp; Dış ortam örneği</span><b>10 konum</b><small>Türkiye haritasında örnek değerler</small></a>
+<a href="#arsiv"><span class="kicker">02 &nbsp; / &nbsp; Sensör arşivi</span><b>15 Temmuz 2025</b><small>Zaman damgasına göre sıralanmış kesitler</small></a>
+<a href="#model"><span class="kicker">03 &nbsp; / &nbsp; Simülasyon</span><b>4 senaryo</b><small>23,04 m³ çadır için hesaplanan değerler</small></a>
+</div>
+<section id="harita">
+<div class="sectionhead"><div><div class="kicker">01 &nbsp; / &nbsp; Referans</div><h2>Konumları karşılaştırın</h2></div>
+<label>Konum <select id="place"><option value="0" >İstanbul</option><option value="1" selected>Kahramanmaraş</option><option value="2" >Hatay</option><option value="3" >Gaziantep</option><option value="4" >Malatya</option><option value="5" >Manisa</option><option value="6" >Eskişehir</option><option value="7" >İzmir</option><option value="8" >Van</option><option value="9" >Ankara</option></select></label></div>
+<div class="map"><svg id="mapView" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 720" width="1440" height="720" role="group" aria-label="Türkiye bölge seçimi" font-family="Inter, Arial, sans-serif"><rect x="0" y="0" width="1440" height="720" rx="30" fill="#f1f8f8" /><text x="47" y="60" font-size="36" font-weight="700" fill="#0d3746" text-anchor="start" >Türkiye hava kalitesi haritası</text><text x="49" y="98" font-size="22" font-weight="400" fill="#355b6c" text-anchor="start" >Karşılaştırmak istediğiniz konumu seçin.</text><rect x="739" y="37" width="275" height="46" rx="23" fill="#d4eee9" /><circle cx="766" cy="60" r="6" fill="#087368" /><text x="785" y="67" font-size="17" font-weight="700" fill="#087368" text-anchor="start" >10 REFERANS NOKTASI</text><path d="M48 127 L1017 127" stroke="#c5dede" stroke-width="1.3"/><path d="M194.4 137 L194.4 631" stroke="#dfeeed" stroke-width="1"/><path d="M386.4 137 L386.4 631" stroke="#dfeeed" stroke-width="1"/><path d="M578.4 137 L578.4 631" stroke="#dfeeed" stroke-width="1"/><path d="M770.4 137 L770.4 631" stroke="#dfeeed" stroke-width="1"/><path d="M962.4 137 L962.4 631" stroke="#dfeeed" stroke-width="1"/><path d="M42 573.2 L1018 573.2" stroke="#dfeeed" stroke-width="1"/><path d="M42 451.2 L1018 451.2" stroke="#dfeeed" stroke-width="1"/><path d="M42 329.2 L1018 329.2" stroke="#dfeeed" stroke-width="1"/><path d="M42 207.2 L1018 207.2" stroke="#dfeeed" stroke-width="1"/><path  d="M144.6,295.0 143.1,290.4 143.2,285.6 136.1,284.9 133.1,277.1 133.6,267.9 137.5,261.3 138.2,257.7 137.3,248.1 157.9,245.9 165.4,252.1 171.3,249.2 175.3,242.6 201.9,238.2 203.7,246.5 201.6,255.2 202.8,263.3 195.0,265.7 191.6,270.0 181.8,267.4 171.6,268.9 169.0,271.7 166.8,278.5 160.2,286.3 154.9,290.6 148.7,291.9 144.6,295.0Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M97.3,339.3 102.4,339.3 102.0,342.3 97.3,339.3ZM130.4,356.6 110.4,361.8 102.0,361.3 103.7,353.7 105.9,350.6 106.3,347.2 104.9,344.1 105.7,332.7 107.9,328.7 110.5,329.5 115.4,326.0 116.1,322.9 117.6,321.8 118.0,317.4 122.4,316.2 133.7,304.6 146.0,305.5 151.0,301.6 160.2,300.6 162.2,304.0 160.5,304.4 162.6,306.6 168.1,309.6 173.9,309.9 173.5,313.2 166.6,318.6 167.5,320.5 170.4,321.8 167.9,329.4 169.6,331.4 167.5,338.7 159.6,343.1 152.5,341.3 147.5,341.8 138.1,347.0 131.8,346.9 130.3,351.7 130.4,356.6ZM99.0,319.0 97.9,320.8 87.2,323.3 82.2,321.5 86.8,316.6 94.8,314.4 97.0,315.7 96.6,319.6 99.0,319.0ZM136.1,284.9 143.2,285.6 143.1,290.4 144.6,295.0 131.2,301.4 127.3,308.1 115.0,317.0 116.4,319.8 109.5,325.2 106.0,325.8 111.5,315.1 108.5,309.6 125.5,298.7 130.5,298.0 133.6,294.8 136.2,294.9 138.2,292.5 135.9,289.0 136.1,284.9Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M425.7,233.0 421.1,237.2 418.4,237.9 416.3,242.4 410.5,247.0 405.4,248.3 400.2,248.0 401.1,242.8 398.4,235.5 392.8,231.6 399.0,224.3 403.3,223.7 404.8,222.1 405.6,222.9 415.8,217.0 424.7,215.8 428.3,226.6 425.2,228.7 425.7,233.0Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M400.2,248.0 410.5,247.0 416.3,242.4 418.4,237.9 421.1,237.2 425.7,233.0 427.3,234.8 433.7,233.2 437.2,235.7 439.9,244.1 435.2,245.0 430.5,250.2 430.1,252.3 431.0,258.8 436.2,260.3 437.7,262.5 435.7,267.5 431.0,270.0 424.6,270.5 422.3,274.5 411.7,281.1 410.0,276.3 399.8,271.3 400.0,268.0 393.6,267.0 393.6,261.6 395.9,253.4 400.2,248.0Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M411.7,281.1 422.3,274.5 424.6,270.5 431.0,270.0 435.7,267.5 437.7,262.5 439.5,264.5 445.7,265.1 454.0,270.6 474.0,261.9 475.3,264.7 472.0,269.8 473.8,272.8 479.7,276.2 483.7,276.7 486.1,280.5 484.5,285.3 484.8,287.9 489.5,305.0 486.3,310.3 480.7,313.0 452.5,305.0 450.9,308.6 447.4,309.0 444.3,306.6 442.7,302.9 436.5,298.6 432.4,293.0 418.3,286.6 410.7,286.2 411.7,281.1Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M221.4,444.7 227.9,444.9 229.1,447.6 231.7,449.4 233.0,457.0 231.4,460.6 234.2,465.2 237.3,465.8 237.6,468.9 234.3,470.0 229.5,475.7 222.4,476.2 221.4,478.5 223.6,483.1 217.4,482.2 210.8,477.7 207.4,477.0 201.2,483.7 195.4,484.2 183.4,483.1 180.0,480.8 171.0,478.5 169.5,479.3 165.8,487.0 161.8,489.6 162.3,490.8 158.2,491.7 155.6,490.4 157.3,487.5 157.1,483.1 154.9,483.7 155.1,479.0 156.4,477.8 156.4,475.8 147.0,471.6 147.4,470.3 152.5,470.2 157.3,468.2 158.7,465.9 158.9,462.4 157.8,460.6 159.0,458.0 166.1,456.4 172.0,452.6 186.2,453.1 197.3,450.1 206.6,450.0 221.4,444.7Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path data-area="5" d="M232.1,443.9 221.4,444.7 215.9,433.5 208.8,431.0 202.2,432.4 199.0,427.1 193.7,426.5 191.5,426.4 189.5,430.3 187.1,430.9 183.7,425.3 176.7,421.2 174.4,416.4 164.7,416.1 161.8,413.6 160.5,409.4 157.4,406.4 157.6,405.1 160.4,401.4 162.1,394.8 170.9,389.2 172.6,384.5 166.6,367.0 170.2,365.1 177.9,368.7 188.2,369.2 189.4,371.1 187.4,375.8 193.7,375.8 197.9,380.9 200.4,386.4 202.6,387.1 206.7,385.9 209.8,383.1 215.7,382.7 221.9,380.0 226.1,380.6 229.5,384.1 238.1,386.6 242.0,393.4 241.5,397.1 244.1,402.8 243.9,406.7 235.1,414.6 235.3,416.8 237.7,418.5 238.3,424.3 237.4,429.0 234.6,432.7 239.1,435.6 234.6,436.6 232.1,443.9Z" fill="#a9dcd1" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M261.1,508.0 262.2,511.1 261.4,514.7 263.3,515.4 265.6,512.5 271.4,511.7 275.5,517.4 270.3,529.5 270.9,533.3 270.0,536.7 265.5,540.4 265.3,543.8 259.8,544.9 257.1,553.4 254.9,555.3 247.0,549.4 248.7,548.1 247.0,544.3 248.4,543.1 247.9,539.5 243.1,539.8 244.2,539.0 243.4,537.2 244.4,535.1 248.0,534.5 247.0,532.6 239.5,527.4 235.2,532.6 236.2,534.7 236.8,532.2 237.7,533.0 236.1,536.2 234.2,536.4 233.7,535.3 234.8,534.3 232.2,533.5 230.2,530.6 226.3,531.0 225.6,529.4 224.3,530.5 223.4,528.5 223.7,523.4 223.0,524.7 220.6,523.0 219.7,525.1 217.8,524.3 218.4,523.4 216.3,522.7 216.1,519.3 212.5,521.1 214.8,522.6 213.4,525.0 209.5,523.4 209.5,524.7 207.8,524.6 209.5,522.6 206.7,521.6 205.8,523.6 206.3,526.4 208.6,529.3 205.6,529.3 205.6,530.5 202.2,532.2 199.8,536.3 197.4,536.8 196.1,538.7 193.3,538.7 192.4,536.4 196.1,536.4 198.7,533.9 198.0,533.1 196.7,534.3 197.3,532.7 196.2,531.1 195.8,532.3 192.8,531.2 196.4,529.3 200.0,529.4 198.3,527.6 199.7,525.9 200.7,527.2 199.5,524.2 196.7,526.6 190.4,528.0 180.9,527.1 179.2,528.9 178.6,533.1 173.0,531.4 169.1,533.5 164.2,531.8 163.5,529.7 166.3,529.9 168.0,527.2 175.8,526.5 177.4,524.0 182.9,525.5 184.8,524.0 189.5,523.6 195.7,525.5 197.1,523.9 194.7,522.6 195.6,522.0 194.7,520.9 197.1,520.1 195.7,516.7 201.9,516.3 202.3,517.6 201.9,515.5 203.3,515.9 204.6,512.2 206.1,512.9 206.2,511.7 210.2,510.3 209.0,509.1 200.5,510.0 199.7,511.3 193.8,510.1 183.9,512.6 179.4,511.9 177.0,513.4 173.6,512.4 173.4,513.8 169.1,512.6 167.4,510.5 165.4,510.5 164.8,512.6 164.5,510.5 162.2,511.3 161.2,514.7 159.0,514.4 157.4,508.4 160.5,505.5 158.5,504.6 161.8,504.6 161.8,502.5 162.8,504.3 164.8,502.9 165.0,504.3 169.2,506.6 174.0,504.3 173.0,504.3 171.7,500.4 174.6,500.1 174.0,501.3 175.7,500.0 174.7,499.3 175.8,496.7 175.3,495.0 173.0,495.6 171.1,498.2 170.8,495.8 168.7,496.8 170.0,492.2 169.1,491.2 167.8,493.6 165.4,492.5 165.4,489.9 167.4,488.4 165.8,487.0 169.5,479.3 171.0,478.5 180.0,480.8 183.4,483.1 195.4,484.2 201.2,483.7 207.4,477.0 210.8,477.7 217.4,482.2 223.6,483.1 224.5,488.9 229.7,490.2 233.4,498.0 236.9,498.5 239.0,501.4 245.4,505.9 246.7,513.5 247.9,514.8 255.4,517.6 258.0,515.4 258.8,509.9 261.1,508.0Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M275.5,517.4 271.4,511.7 265.6,512.5 263.3,515.4 261.4,514.7 262.2,511.1 261.1,508.0 262.3,501.5 270.6,486.6 269.2,485.1 268.2,477.0 274.4,473.8 275.5,471.1 283.0,465.9 291.1,464.8 292.7,468.6 294.5,469.3 306.6,460.6 315.0,468.9 321.4,469.5 324.3,471.3 330.5,484.7 333.6,485.8 335.3,489.0 328.1,497.8 326.3,498.3 311.6,498.1 307.5,494.0 304.6,493.6 294.5,497.2 285.9,501.7 283.3,505.3 280.6,513.5 275.5,517.4Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M490.1,451.1 505.9,427.5 515.5,426.5 521.3,429.9 526.3,428.1 529.7,437.3 532.5,440.3 540.3,440.4 542.8,454.0 540.6,455.4 539.6,462.3 533.3,468.7 523.7,468.5 522.1,470.7 523.9,478.5 520.5,484.3 520.4,488.5 517.0,487.7 510.6,490.7 507.0,490.7 501.1,482.5 501.3,478.0 504.3,471.9 503.8,468.5 496.8,458.8 492.3,456.7 490.1,451.1Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M505.9,427.5 490.1,451.1 486.5,450.5 475.4,453.8 456.3,455.3 451.1,449.4 447.1,438.7 448.5,429.4 451.3,423.6 452.0,418.8 456.8,411.9 469.1,407.4 473.4,407.6 479.2,402.9 479.4,399.3 477.4,394.2 479.0,390.1 484.6,392.2 487.2,396.3 493.7,394.7 493.2,397.1 494.8,402.6 492.3,408.4 493.0,411.5 500.7,413.5 501.1,416.3 499.7,422.3 505.9,427.5Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M298.3,462.8 283.0,465.9 280.3,461.7 274.3,460.1 275.0,452.2 292.4,439.5 291.6,435.5 285.2,425.3 278.6,423.7 278.4,422.1 281.1,415.7 284.1,412.9 285.0,408.1 295.0,402.1 298.3,397.2 302.6,385.3 308.3,382.7 311.6,377.6 320.2,384.9 324.2,383.7 332.1,377.3 336.6,380.8 350.8,373.0 354.2,376.5 356.6,381.9 360.1,384.6 371.9,384.5 370.8,390.2 373.1,392.2 372.7,394.6 367.6,403.5 367.0,410.6 359.1,419.8 350.6,425.4 343.2,419.8 327.9,434.3 315.8,439.4 301.5,451.6 298.3,462.8Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M459.6,373.9 465.0,364.7 472.7,358.5 478.2,347.1 485.9,339.8 487.8,341.7 490.5,341.7 495.4,346.7 501.4,347.5 509.9,359.4 514.5,361.2 517.8,365.8 511.0,366.1 512.8,374.7 512.1,378.6 514.6,383.4 512.6,386.0 501.2,391.3 500.2,394.6 500.9,398.6 499.0,399.2 493.7,394.7 487.2,396.3 484.6,392.2 479.7,391.1 479.4,388.1 471.7,385.5 460.6,377.3 459.6,373.9Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M485.9,339.8 478.2,347.1 472.7,358.5 465.0,364.7 459.6,373.9 455.7,366.6 453.9,357.9 448.7,351.0 447.5,345.8 452.3,330.3 461.4,328.2 463.0,308.5 480.7,313.0 483.2,320.3 486.5,322.5 487.3,325.7 484.8,331.7 485.9,339.8Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M800.1,357.7 778.8,354.6 769.9,357.7 763.5,355.3 756.2,359.6 745.1,360.8 737.7,359.7 728.7,361.2 724.0,363.0 721.8,365.7 714.6,369.5 713.8,371.5 715.1,374.5 711.4,376.2 710.7,379.7 709.0,380.6 710.2,387.9 707.4,388.8 702.3,384.0 691.8,381.0 693.2,377.3 691.7,365.8 695.8,362.1 691.5,358.1 690.9,355.7 692.6,347.3 696.1,342.2 699.8,341.1 700.3,339.4 699.3,338.2 692.5,339.2 692.1,337.3 693.9,332.2 696.1,331.0 700.6,333.0 705.4,330.9 709.8,331.3 711.0,325.8 719.2,324.8 731.9,330.5 735.2,333.5 743.9,336.0 752.3,335.7 760.2,333.2 764.1,328.3 771.9,327.4 776.1,324.8 783.9,326.3 782.0,333.1 784.6,334.3 792.8,334.5 796.0,338.6 796.8,343.3 803.0,348.3 800.3,353.9 800.1,357.7Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M797.0,356.7 804.4,358.3 811.4,354.8 817.6,359.9 824.1,361.9 828.2,367.9 826.7,371.6 828.0,377.9 831.4,383.1 831.7,385.8 826.3,397.0 830.9,406.1 813.6,414.6 796.7,414.1 794.0,415.4 792.4,421.0 784.9,422.0 784.2,416.6 781.6,412.7 783.9,406.3 786.9,407.1 788.7,400.9 785.0,395.3 783.8,390.6 784.8,386.3 789.2,379.1 787.7,376.2 771.1,384.3 772.3,380.3 771.3,375.7 773.1,368.4 779.5,367.5 780.4,365.3 787.1,362.9 789.2,359.6 792.7,360.0 797.0,356.7Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path data-area="3" d="M656.4,480.6 666.9,479.5 672.5,481.7 676.3,485.0 673.2,485.6 668.9,490.8 666.7,495.9 668.4,497.9 668.4,499.2 667.3,498.4 666.7,499.8 668.4,503.7 668.1,508.2 670.7,509.6 673.4,509.1 672.7,512.3 676.3,519.5 675.4,520.1 675.6,522.3 665.7,526.8 657.8,528.5 651.5,532.1 639.5,524.0 638.0,524.9 632.0,518.3 625.1,515.1 623.6,511.7 621.9,510.7 620.4,512.0 619.9,516.1 610.1,522.7 600.1,514.6 613.0,495.7 618.8,493.0 621.1,489.8 623.4,491.3 624.8,496.8 628.5,498.0 635.5,492.0 654.0,488.3 656.0,486.9 656.4,480.6Z" fill="#a9dcd1" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M676.3,485.0 672.5,481.7 666.9,479.5 656.4,480.6 648.3,476.2 646.6,473.5 646.7,469.9 653.5,462.2 664.6,459.1 673.1,459.4 680.5,457.0 683.5,454.3 684.8,448.7 688.6,446.7 695.1,438.1 704.1,437.8 704.3,439.8 701.5,442.3 701.8,443.5 713.0,445.7 723.2,443.2 727.9,439.4 729.2,440.3 733.1,438.7 734.5,440.2 733.7,446.6 725.9,451.2 724.3,455.8 721.4,456.9 721.3,461.6 718.6,461.9 717.1,464.1 720.2,463.3 720.7,465.8 717.1,467.0 718.7,468.7 712.8,469.7 716.1,472.5 705.4,474.1 698.2,481.7 687.5,483.1 687.2,484.5 683.9,484.9 683.3,487.0 678.9,484.5 676.3,485.0Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M172.6,288.9 180.1,289.4 181.6,291.1 175.4,294.0 172.1,292.5 171.7,290.2 172.6,288.9ZM173.9,309.9 184.3,309.7 188.8,305.6 184.4,305.2 182.4,301.3 179.2,298.9 182.9,296.4 183.9,297.8 193.0,298.5 196.1,300.3 189.8,304.8 190.0,306.4 204.4,304.8 199.1,311.1 201.6,315.4 199.8,319.9 202.7,326.1 206.2,329.4 207.9,335.6 220.6,344.7 224.4,345.2 226.7,343.6 228.6,349.8 231.9,352.5 238.2,352.4 240.8,354.3 237.4,365.8 233.3,372.5 226.4,375.7 226.1,380.6 221.9,380.0 215.7,382.7 209.8,383.1 206.7,385.9 202.6,387.1 200.4,386.4 197.9,380.9 193.7,375.8 187.4,375.8 189.4,371.1 188.2,369.2 177.9,368.7 170.2,365.1 166.6,367.0 163.1,362.4 160.4,361.9 148.8,368.8 146.1,372.5 135.8,379.8 133.8,378.2 132.9,374.2 127.6,373.4 129.4,370.8 128.9,372.1 130.6,373.0 130.6,371.5 137.5,365.8 136.8,363.8 143.0,360.4 143.7,356.0 141.3,354.6 138.4,356.2 130.4,356.6 130.3,351.7 131.8,346.9 138.1,347.0 147.5,341.8 152.5,341.3 159.6,343.1 167.5,338.7 169.6,331.4 167.9,329.4 170.4,321.8 167.5,320.5 166.6,318.6 173.5,313.2 173.9,309.9ZM177.1,299.1 177.9,301.8 174.3,300.8 175.5,298.4 177.1,299.1Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M828.0,249.8 838.0,244.4 839.4,240.7 843.4,236.8 849.1,239.0 852.1,238.4 852.3,239.9 857.4,242.5 863.9,237.4 867.3,238.6 874.0,237.7 888.0,241.9 892.3,256.5 891.0,260.7 887.0,262.6 882.8,267.0 879.8,272.8 867.6,273.6 864.4,275.7 864.1,280.7 861.0,285.0 860.0,290.2 857.8,293.4 849.9,290.1 837.7,295.3 834.4,292.5 835.9,283.2 824.5,279.6 825.2,277.2 835.6,266.5 836.9,263.6 830.7,257.7 828.0,249.8Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M888.0,241.9 892.1,238.1 894.6,232.9 905.8,233.3 903.2,237.4 906.2,239.4 908.1,237.7 914.5,244.9 923.2,250.0 919.4,253.0 922.7,253.4 925.5,257.7 932.8,256.8 936.1,260.1 935.5,261.7 906.2,274.7 903.5,291.1 892.2,292.7 880.8,277.5 879.8,272.8 882.8,267.0 887.0,262.6 891.0,260.7 892.3,256.5 888.0,241.9Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M933.0,467.4 931.7,476.5 934.0,483.8 933.6,489.1 931.8,493.7 930.0,492.5 927.4,493.4 919.9,489.6 911.4,492.7 903.4,489.3 900.8,490.5 893.3,503.3 883.5,505.5 882.5,501.8 883.0,497.6 880.4,494.8 877.1,494.6 876.5,492.4 868.9,500.2 861.4,502.8 860.4,499.0 857.5,496.5 851.9,494.7 851.1,492.2 861.2,485.6 861.8,481.6 857.6,468.7 864.4,472.0 873.9,472.8 877.7,469.0 884.0,469.2 912.0,474.0 915.0,471.0 915.5,467.6 919.3,465.5 928.3,467.8 933.0,467.4Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M931.8,493.7 933.6,489.1 934.0,483.8 931.7,476.5 933.0,467.4 939.4,467.4 948.5,465.0 958.7,465.6 961.3,463.9 964.5,457.2 968.0,456.5 972.2,457.0 972.9,458.8 980.0,459.7 981.8,462.8 983.2,463.0 983.3,465.4 986.7,464.7 991.0,468.5 988.4,473.6 990.6,476.6 989.9,485.9 993.0,487.0 994.2,489.3 995.9,489.0 1000.9,494.3 998.6,499.1 999.2,503.5 997.6,502.0 991.7,501.3 984.2,507.5 978.9,509.6 976.7,514.0 974.1,513.6 971.0,506.9 971.5,504.3 974.3,501.9 973.7,497.8 971.3,495.2 961.9,493.1 957.3,498.5 953.3,500.0 950.3,498.1 937.4,497.4 931.8,493.7Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M995.6,341.8 1001.1,351.2 993.4,346.3 990.7,343.1 984.5,347.6 984.4,351.0 981.7,350.0 973.2,351.9 956.7,350.3 956.1,348.5 948.7,345.8 944.7,340.6 939.9,339.1 933.6,342.4 931.2,341.2 929.7,331.1 931.5,329.0 931.5,326.7 946.3,322.5 958.2,327.7 964.0,328.7 967.4,327.0 976.3,326.6 987.5,333.3 991.1,339.5 995.6,341.8Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path data-area="8" d="M972.2,457.0 964.5,457.2 961.3,463.9 958.7,465.6 948.5,465.0 939.4,467.4 928.3,467.8 919.3,465.5 915.5,467.6 913.6,463.0 915.8,451.2 915.2,441.9 901.6,439.2 901.1,432.5 898.9,426.5 899.4,423.9 908.4,418.0 914.6,407.9 920.7,402.4 922.1,398.0 920.2,394.9 914.6,391.6 913.1,388.5 913.1,383.9 919.8,380.3 919.9,374.2 916.2,372.4 916.6,370.6 922.2,369.0 926.1,365.2 929.8,365.4 938.0,371.1 942.2,371.9 948.3,369.4 957.9,371.4 964.7,369.6 966.1,378.0 971.4,381.3 971.8,382.8 970.6,385.7 971.0,388.1 969.1,390.6 969.7,392.4 972.3,397.8 975.6,399.7 974.1,411.0 976.7,413.2 976.3,427.9 979.8,429.0 982.0,427.9 984.4,430.6 980.3,436.0 979.7,442.2 973.3,452.4 972.2,457.0Z" fill="#a9dcd1" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M195.2,208.9 196.6,213.9 193.3,214.1 193.1,218.0 198.6,226.9 198.0,227.9 199.1,230.0 204.1,235.2 201.9,238.2 175.3,242.6 171.3,249.2 165.4,252.1 157.9,245.9 137.3,248.1 135.8,245.3 140.9,233.4 141.9,227.5 138.6,208.7 143.5,207.4 148.7,202.1 154.7,203.7 156.8,201.4 159.5,201.6 172.6,213.2 175.6,210.0 179.4,209.1 185.5,210.4 185.4,207.5 195.2,208.9Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M114.4,224.7 113.6,222.8 114.4,220.0 116.4,218.4 123.7,217.9 125.3,212.9 124.5,212.1 127.5,209.2 138.6,208.7 141.9,227.5 140.9,233.4 135.8,245.3 137.3,248.1 138.2,257.7 132.8,272.2 133.1,277.1 136.1,284.9 135.9,289.0 127.6,290.2 122.7,292.7 119.7,291.4 104.0,292.5 101.7,290.9 100.5,284.2 103.8,283.6 108.6,277.5 109.3,274.3 109.9,275.2 110.9,273.1 113.0,273.7 112.5,272.7 115.6,270.4 114.4,268.8 116.4,266.3 114.0,263.7 114.7,261.2 113.6,260.7 114.5,258.9 113.8,253.2 118.2,252.0 124.3,246.7 126.8,248.1 128.7,246.4 127.0,230.8 126.1,232.1 120.7,228.6 121.3,227.0 114.4,224.7Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M935.5,261.7 936.5,266.8 941.5,268.9 944.9,272.3 946.1,277.2 949.0,282.7 949.4,287.9 948.3,291.9 945.7,296.9 944.7,296.5 945.1,297.3 941.3,300.0 944.4,304.1 942.9,308.1 947.5,314.5 946.7,315.3 949.0,318.9 945.7,320.7 946.3,322.5 931.5,326.7 931.5,329.0 929.7,331.1 917.5,329.9 902.8,333.9 893.5,332.1 889.7,325.6 886.8,324.5 883.2,320.6 877.5,319.4 873.6,314.5 875.1,311.2 882.1,309.0 892.2,302.9 891.1,296.8 892.2,292.7 903.5,291.1 906.2,274.7 935.5,261.7Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M893.5,332.1 902.8,333.9 917.5,329.9 927.1,330.0 929.7,331.1 931.2,341.2 933.6,342.4 939.9,339.1 944.7,340.6 948.7,345.8 956.1,348.5 956.7,350.3 973.2,351.9 981.7,350.0 984.4,351.0 982.3,356.0 981.8,363.7 976.6,366.9 970.9,365.1 965.3,365.8 963.1,367.4 964.7,369.6 957.9,371.4 948.3,369.4 942.2,371.9 938.0,371.1 929.8,365.4 926.1,365.2 922.2,369.0 916.6,370.6 916.2,372.4 919.9,374.2 919.8,380.3 918.6,381.6 904.2,385.8 896.5,390.1 897.2,375.8 890.4,367.4 887.1,360.2 888.6,357.8 889.0,346.6 890.2,344.6 883.3,341.9 879.4,337.2 886.5,336.5 893.5,332.1Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M651.5,532.1 647.8,534.5 638.0,533.0 631.4,533.5 628.9,535.4 627.1,534.0 627.3,530.1 624.7,527.2 610.1,522.7 619.9,516.1 620.4,512.0 621.9,510.7 623.6,511.7 625.1,515.1 632.0,518.3 638.0,524.9 639.5,524.0 651.5,532.1Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path data-area="0" d="M254.6,275.8 243.7,269.3 242.8,266.3 245.4,263.5 246.7,259.6 245.7,258.9 250.5,254.0 284.9,259.1 283.8,259.5 284.5,263.3 283.2,266.4 274.7,270.8 273.4,273.7 270.3,272.8 266.6,267.9 264.0,267.7 254.6,275.8ZM201.9,238.2 204.1,235.2 212.8,240.9 238.0,251.9 247.6,253.8 244.4,258.2 245.8,260.3 242.0,267.7 233.9,270.5 223.0,269.5 223.4,267.6 222.0,266.8 221.9,264.1 219.7,263.0 221.4,266.0 220.4,268.8 215.3,265.6 202.8,263.3 201.6,255.2 203.7,246.5 201.9,238.2Z" fill="#a9dcd1" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M787.3,268.6 792.7,265.1 795.8,266.0 803.3,262.6 810.1,256.1 814.7,256.6 828.0,249.8 830.7,257.7 836.9,263.6 835.6,266.5 825.2,277.2 824.5,279.6 815.7,286.0 809.9,287.3 808.4,290.8 793.9,296.1 793.8,288.1 787.3,268.6Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M729.5,263.8 735.5,265.1 743.0,261.3 746.1,262.0 752.6,267.7 757.4,267.2 765.4,271.0 770.4,269.3 776.4,273.0 787.3,268.6 793.8,288.1 793.9,296.1 779.3,298.1 771.2,296.7 764.8,291.9 764.2,294.1 762.4,295.0 760.1,291.2 756.8,289.1 754.0,293.4 750.2,293.3 739.0,289.0 735.8,285.7 735.0,282.2 733.0,281.0 731.2,282.9 729.3,282.1 728.0,274.2 729.5,263.8Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M679.9,270.8 696.1,273.3 700.3,272.7 705.0,269.7 706.9,271.3 708.8,271.0 712.0,268.1 718.0,265.9 729.5,263.8 728.0,274.2 729.3,282.1 723.6,282.8 723.0,284.4 718.0,287.3 718.0,290.8 715.1,294.5 714.8,299.9 716.2,301.5 721.8,302.8 725.5,305.5 725.3,307.7 717.9,312.7 719.2,324.8 711.0,325.8 701.1,321.9 696.2,323.1 687.6,317.8 685.8,315.3 685.9,311.8 682.0,297.3 677.4,292.3 678.5,283.3 677.4,277.6 679.9,273.1 679.9,270.8Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M633.7,259.2 640.8,259.6 651.6,265.9 655.6,265.1 659.5,259.6 660.7,261.2 664.0,260.7 664.1,264.5 669.4,269.3 673.5,268.8 679.9,270.8 679.9,273.1 677.4,277.6 678.5,283.3 677.4,292.3 682.0,297.3 674.8,299.9 674.5,304.1 669.5,304.6 663.2,309.0 659.5,306.1 654.4,294.5 647.9,294.1 636.9,286.6 627.0,286.6 611.9,280.0 612.2,276.6 618.2,275.0 626.4,269.4 633.7,259.2Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M633.7,259.2 626.4,269.4 618.2,275.0 612.2,276.6 609.7,274.0 606.9,273.7 599.7,276.1 590.1,267.8 588.1,268.9 585.8,274.2 579.9,277.5 576.2,275.8 562.7,275.2 561.1,272.4 552.5,266.4 549.6,266.9 534.7,262.9 529.2,262.9 527.5,256.0 525.0,251.7 527.6,249.9 527.7,248.3 535.8,243.8 537.5,247.9 539.8,249.2 539.3,250.0 544.6,252.4 554.6,250.8 552.3,236.3 554.4,229.1 560.2,229.6 576.3,223.3 575.0,225.0 574.3,228.8 577.1,223.8 580.2,226.2 580.6,225.4 584.9,231.7 584.9,240.0 589.8,246.3 594.3,248.5 594.9,250.6 597.4,252.6 600.0,253.5 603.3,252.2 606.2,249.5 608.2,245.3 614.8,245.9 625.7,250.2 627.9,253.4 628.3,257.1 633.7,259.2Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M424.7,215.8 430.9,214.4 450.0,206.0 492.8,209.6 493.0,213.1 489.2,219.4 489.1,221.4 508.0,224.7 510.6,228.1 509.0,232.1 505.1,236.6 505.1,249.2 502.5,249.8 492.4,265.8 495.9,270.1 494.7,273.1 483.7,276.7 479.7,276.2 473.8,272.8 472.0,269.8 475.3,264.7 474.0,261.9 454.0,270.6 445.7,265.1 439.5,264.5 436.2,260.3 431.0,258.8 430.5,250.2 435.2,245.0 439.9,244.1 437.2,235.7 433.7,233.2 427.3,234.8 425.7,233.0 425.2,228.7 428.3,226.6 424.7,215.8Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M355.0,259.0 357.7,255.9 358.5,251.1 357.4,250.2 357.8,248.9 370.0,243.9 388.3,233.1 392.8,231.6 398.4,235.5 401.1,242.8 400.2,248.0 395.9,253.4 393.6,261.6 393.6,267.0 365.1,264.6 355.0,259.0Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M336.3,263.2 349.5,262.6 355.0,259.0 365.1,264.6 376.8,265.7 375.9,270.9 373.6,273.7 362.9,275.6 360.6,277.4 358.7,285.0 355.0,287.7 350.3,288.2 344.9,286.0 337.1,286.2 333.2,284.9 334.2,283.0 332.8,280.0 333.3,276.4 332.1,272.9 336.6,266.9 336.3,263.2Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M311.0,257.8 324.0,260.8 326.3,262.6 336.3,263.2 336.6,266.9 332.1,272.9 333.3,276.4 332.8,280.0 334.2,283.0 330.1,287.2 330.0,292.9 323.6,294.2 319.0,301.8 321.3,306.8 320.4,309.0 314.3,308.5 310.9,305.2 305.2,304.9 298.5,306.6 294.3,305.3 290.6,301.9 286.9,294.0 299.2,289.8 301.1,286.0 303.1,276.9 306.2,273.7 304.6,271.8 312.4,272.1 313.6,266.2 310.1,265.6 309.2,262.5 311.0,257.8Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M283.8,259.5 298.3,259.3 304.0,255.1 311.0,257.8 309.2,262.5 310.1,265.6 313.6,266.2 313.8,268.2 312.4,272.1 304.6,271.8 306.2,273.7 303.1,276.9 301.1,286.0 299.2,289.8 290.2,293.7 286.9,294.0 280.3,291.7 268.1,295.5 262.6,294.8 263.0,287.1 266.5,284.7 269.3,287.0 278.6,285.0 286.8,285.5 287.5,284.4 287.0,283.0 279.6,283.5 274.4,281.4 260.5,283.1 257.5,278.9 254.6,279.7 256.6,278.0 254.6,275.8 264.0,267.7 266.6,267.9 270.3,272.8 273.4,273.7 274.7,270.8 283.2,266.4 284.5,263.3 283.8,259.5Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M241.5,300.9 231.6,297.3 232.4,295.4 241.7,289.9 255.9,288.6 261.2,286.0 263.0,287.1 262.6,294.8 259.6,294.3 256.5,297.3 253.5,298.0 241.3,294.2 241.5,300.9Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M204.4,304.8 217.8,304.8 216.4,306.1 220.6,305.3 226.0,306.9 231.5,304.6 244.0,307.0 245.6,306.3 246.7,303.1 249.7,302.7 245.6,299.8 241.5,300.9 241.3,294.2 253.5,298.0 256.5,297.3 259.6,294.3 268.1,295.5 280.3,291.7 286.9,294.0 287.6,296.7 282.2,301.5 280.8,306.5 282.3,311.5 276.9,317.9 275.5,324.0 275.6,327.1 279.4,331.5 280.0,334.6 270.5,336.0 264.0,333.9 261.6,335.5 257.8,346.4 255.6,348.1 254.2,354.9 251.6,356.5 244.8,356.2 238.2,352.4 231.9,352.5 228.6,349.8 226.7,343.6 224.4,345.2 220.6,344.7 207.9,335.6 206.2,329.4 202.7,326.1 199.8,319.9 201.6,315.4 199.1,311.1 204.4,304.8Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M417.7,546.5 417.5,556.8 413.8,567.5 411.0,566.9 403.9,562.3 400.2,558.3 399.7,555.6 395.6,551.3 391.3,543.5 387.3,539.9 377.6,537.2 373.8,534.0 356.6,526.4 354.8,523.9 335.5,520.9 327.6,521.4 323.4,518.8 319.3,522.1 317.8,525.5 317.8,541.0 315.4,543.3 313.2,548.7 314.1,551.9 315.4,552.3 309.5,560.6 308.8,556.5 301.6,554.4 298.0,555.0 297.3,557.7 296.7,556.5 295.7,558.6 292.7,557.4 289.8,559.9 286.4,559.8 282.2,561.9 279.8,564.7 279.0,564.8 279.6,563.6 276.9,563.3 274.7,565.7 272.3,562.3 273.2,561.8 270.4,561.9 272.3,561.1 262.6,559.1 262.2,556.9 259.2,559.0 254.9,555.3 257.1,553.4 259.8,544.9 265.3,543.8 265.5,540.4 270.0,536.7 270.9,533.3 270.3,529.5 275.5,517.4 280.6,513.5 283.3,505.3 285.9,501.7 304.6,493.6 307.5,494.0 311.6,498.1 328.1,497.8 335.3,489.0 339.5,490.8 351.7,486.1 354.3,486.4 360.4,491.4 377.5,494.0 388.0,501.9 393.9,508.9 401.9,514.7 402.1,516.6 400.3,519.4 401.1,521.1 406.9,522.4 407.9,523.9 408.3,532.1 411.9,540.6 417.7,546.5Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M413.8,567.5 417.5,556.8 417.7,546.5 426.8,546.8 436.9,544.7 439.3,539.4 444.2,540.6 445.5,539.0 436.5,532.2 433.4,524.2 439.6,521.6 442.4,523.6 445.6,517.2 452.3,512.9 476.2,508.7 482.5,504.3 489.5,502.7 492.5,499.9 505.5,493.4 507.0,490.7 510.6,490.7 517.0,487.7 520.4,488.5 523.8,495.6 526.1,497.4 527.3,507.1 529.5,508.8 532.5,508.7 534.3,510.6 532.9,514.4 533.6,524.7 525.6,529.3 526.0,528.0 523.3,525.5 517.7,523.1 509.0,526.4 495.7,537.4 490.9,544.3 486.1,548.0 486.1,553.1 482.4,554.7 480.4,560.2 479.6,560.2 479.1,555.5 476.2,554.0 472.8,559.1 468.3,562.1 467.4,564.8 465.5,561.5 460.9,565.4 456.4,563.6 444.6,565.6 441.9,564.8 438.6,568.1 431.6,566.9 425.0,571.5 418.6,570.4 413.8,567.5Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path data-area="2" d="M575.2,519.9 574.4,516.2 579.2,511.0 589.7,511.3 595.3,514.9 600.1,514.6 610.1,522.7 609.1,522.7 607.4,527.6 605.5,540.7 603.9,544.0 604.9,548.3 606.9,550.4 606.1,552.9 609.5,554.6 610.3,559.2 601.4,559.4 600.0,561.0 596.3,559.3 595.6,573.6 592.7,573.2 591.3,575.7 587.9,576.1 585.9,584.0 578.6,581.2 577.5,577.7 574.1,578.2 577.2,572.1 568.3,553.7 580.6,540.4 587.5,536.4 588.8,533.1 587.9,525.3 583.0,518.5 579.4,516.7 575.2,519.9Z" fill="#a9dcd1" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M581.4,511.6 579.2,511.0 574.4,516.2 575.2,519.9 569.1,525.9 563.2,526.6 559.8,529.3 559.5,528.0 558.2,531.4 560.2,529.7 560.8,530.5 561.5,528.5 562.3,529.7 564.4,529.3 560.3,531.7 559.6,533.7 563.8,530.1 560.3,536.4 557.1,537.4 553.9,535.8 553.4,536.7 555.9,537.7 551.8,536.8 547.0,540.2 532.4,530.8 527.2,528.8 533.6,524.7 532.9,514.4 534.3,510.6 532.5,508.7 529.5,508.8 527.3,507.1 526.1,497.4 523.8,495.6 520.4,488.5 520.5,484.3 523.9,478.5 522.1,470.7 523.7,468.5 533.3,468.7 539.6,462.3 547.8,463.0 558.1,466.4 560.6,465.2 559.6,454.0 577.4,441.7 585.4,427.1 595.1,422.2 597.6,423.3 602.7,431.5 600.0,434.1 598.5,437.9 594.7,452.6 594.0,458.4 595.7,467.6 591.8,471.4 583.7,471.7 575.5,489.6 575.5,494.4 576.9,498.8 581.1,499.4 582.8,501.3 583.4,504.8 581.4,511.6Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M320.4,309.0 321.3,306.8 319.0,301.8 323.6,294.2 330.0,292.9 330.1,287.2 333.2,284.9 337.1,286.2 344.9,286.0 350.3,288.2 355.0,287.7 358.7,285.0 360.6,277.4 362.9,275.6 373.6,273.7 375.9,270.9 376.8,265.7 400.0,268.0 399.8,271.3 410.0,276.3 411.8,279.5 410.7,286.2 407.6,288.1 407.5,291.4 409.3,296.3 405.4,301.9 401.5,303.9 394.9,302.9 381.9,307.6 370.0,308.7 365.7,310.4 361.2,309.4 358.5,307.3 350.4,308.1 341.7,304.1 340.5,305.4 340.2,311.4 338.7,314.5 334.8,316.7 331.9,320.5 325.9,319.0 320.4,309.0Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M320.4,309.0 325.9,319.0 320.9,319.2 317.1,322.2 314.0,331.3 306.4,334.1 302.2,338.4 301.7,344.6 296.9,351.2 287.8,353.1 276.8,346.9 274.4,342.7 274.9,334.9 280.0,334.6 279.4,331.5 275.6,327.1 275.5,324.0 276.9,317.9 282.3,311.5 280.8,306.5 284.0,298.8 287.6,296.7 294.3,305.3 298.5,306.6 305.2,304.9 310.9,305.2 314.3,308.5 320.4,309.0Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path data-area="6" d="M320.9,319.2 331.9,320.5 333.9,323.1 334.7,328.0 335.8,328.3 342.3,326.3 347.6,327.7 350.3,325.7 357.1,325.7 359.1,327.8 369.1,326.8 373.3,327.8 374.7,334.1 380.6,339.1 380.7,340.7 378.8,342.9 379.1,345.9 381.5,352.3 384.5,355.7 386.0,359.9 385.6,369.0 388.5,373.4 386.4,376.0 379.7,379.7 378.5,384.2 360.1,384.6 356.6,381.9 354.2,376.5 350.8,373.0 336.6,380.8 332.1,377.3 324.2,383.7 320.2,384.9 316.5,382.6 313.3,378.0 311.6,377.6 310.8,373.8 305.9,367.5 304.1,359.1 296.9,351.2 301.7,344.6 302.2,338.4 306.4,334.1 314.0,331.3 317.1,322.2 320.9,319.2Z" fill="#a9dcd1" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M527.6,249.9 522.6,255.9 517.1,254.2 514.6,252.0 506.3,250.8 505.1,249.2 505.1,236.6 509.0,232.1 510.6,228.1 508.0,224.7 489.1,221.4 489.2,219.4 493.0,213.1 492.8,209.6 498.3,210.4 505.6,208.7 509.4,210.1 518.2,210.2 525.1,206.7 527.9,201.2 531.5,201.6 534.3,205.4 538.6,204.5 540.8,205.8 536.0,206.8 534.8,211.6 540.5,218.7 539.8,219.1 541.2,221.7 554.4,229.1 552.3,236.3 554.6,250.8 544.6,252.4 539.3,250.0 539.8,249.2 537.5,247.9 535.8,243.8 527.7,248.3 527.6,249.9Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M505.1,249.2 506.3,250.8 514.6,252.0 517.1,254.2 522.6,255.9 525.0,251.7 527.5,256.0 529.2,262.9 534.7,262.9 535.1,264.6 532.8,269.2 531.9,279.3 534.3,285.0 537.1,288.1 545.1,289.4 551.2,292.1 552.4,294.9 551.3,301.6 546.7,309.1 546.1,314.9 539.6,315.9 538.9,322.9 533.9,326.8 527.6,325.9 520.4,329.3 511.8,330.4 504.4,329.2 484.9,334.8 484.8,331.7 487.3,325.7 486.5,322.5 483.2,320.3 480.7,313.0 486.3,310.3 489.5,305.0 484.8,287.9 484.5,285.3 486.1,280.5 483.7,276.7 494.7,273.1 495.9,270.1 493.3,268.1 492.8,264.6 502.5,249.8 505.1,249.2Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M296.9,351.2 304.1,359.1 305.9,367.5 310.8,373.8 311.6,377.6 308.3,382.7 302.6,385.3 298.3,397.2 295.0,402.1 285.0,408.1 285.1,401.8 282.8,399.2 275.4,397.2 269.8,398.4 267.8,404.7 255.5,406.7 246.6,404.4 243.9,406.7 244.1,402.8 241.5,397.1 242.0,393.4 238.1,386.6 229.5,384.1 226.1,380.6 226.4,375.7 233.3,372.5 237.4,365.8 240.8,354.3 244.8,356.2 251.6,356.5 254.2,354.9 255.6,348.1 257.8,346.4 261.6,335.5 264.0,333.9 270.5,336.0 274.9,334.9 274.4,342.7 276.8,346.9 287.8,353.1 296.9,351.2Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M371.9,384.5 378.5,384.2 379.7,379.7 390.7,387.5 400.0,386.3 409.4,390.4 415.3,386.6 418.9,388.1 427.7,380.6 434.8,383.8 437.4,376.7 439.4,376.7 449.8,382.9 452.4,388.8 452.0,402.5 456.8,411.9 452.0,418.8 451.3,423.6 448.5,429.4 447.1,438.7 451.1,449.4 456.3,455.3 475.4,453.8 486.5,450.5 490.1,451.1 492.3,456.7 496.8,458.8 503.8,468.5 504.3,471.9 501.3,478.0 501.1,482.5 507.0,490.7 505.5,493.4 492.5,499.9 489.5,502.7 485.1,494.8 473.0,481.5 471.8,473.7 465.1,472.7 459.1,479.2 435.0,484.2 416.6,507.5 415.7,513.7 421.5,515.3 422.0,518.7 408.3,532.1 407.9,523.9 406.9,522.4 401.1,521.1 400.3,519.4 402.1,516.6 401.9,514.7 393.9,508.9 388.0,501.9 377.5,494.0 360.4,491.4 354.3,486.4 356.1,479.4 354.2,473.2 357.8,470.6 358.0,467.7 360.0,464.6 358.8,455.0 359.9,451.0 367.9,446.8 368.2,444.8 352.0,429.8 350.6,425.4 359.1,419.8 367.0,410.6 367.6,403.5 372.7,394.6 373.1,392.2 370.8,390.2 371.9,384.5Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M417.7,546.5 411.9,540.6 408.3,532.1 422.0,518.7 421.5,515.3 415.7,513.7 416.6,507.5 435.0,484.2 459.1,479.2 465.1,472.7 471.8,473.7 473.0,481.5 485.1,494.8 489.5,502.7 482.5,504.3 476.2,508.7 470.9,510.3 464.1,510.3 452.3,512.9 445.6,517.2 442.4,523.6 439.6,521.6 433.4,524.2 436.5,532.2 445.5,539.0 444.2,540.6 439.3,539.4 436.9,544.7 426.8,546.8 417.7,546.5Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M539.6,462.3 540.6,455.4 542.8,454.0 540.3,440.4 532.5,440.3 529.7,437.3 526.3,428.1 533.8,416.7 533.7,408.2 528.1,399.5 531.7,387.7 542.6,389.4 565.7,375.3 569.8,369.8 574.6,371.2 576.1,373.5 583.8,377.7 600.1,378.1 604.9,380.7 613.6,379.3 621.6,382.1 623.3,387.5 614.3,414.6 612.7,415.6 609.6,423.2 602.7,431.5 597.6,423.3 595.1,422.2 591.2,423.3 585.4,427.1 577.4,441.7 559.6,454.0 560.6,465.2 558.1,466.4 547.8,463.0 539.6,462.3Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M227.9,444.9 232.1,443.9 234.6,436.6 239.1,435.6 244.6,437.8 249.7,436.2 252.9,438.2 259.1,437.8 262.2,434.0 271.0,433.7 272.5,432.3 272.6,425.0 278.6,423.7 285.2,425.3 291.6,435.5 292.4,439.5 275.0,452.2 274.3,460.1 280.3,461.7 283.0,465.9 275.5,471.1 274.4,473.8 268.2,477.0 269.2,485.1 270.6,486.6 262.3,501.5 261.1,508.0 258.8,509.9 258.0,515.4 255.4,517.6 247.9,514.8 246.7,513.5 245.4,505.9 239.0,501.4 236.9,498.5 233.4,498.0 229.7,490.2 224.5,488.9 223.6,483.1 221.4,478.5 222.4,476.2 229.5,475.7 234.3,470.0 237.6,468.9 237.3,465.8 234.2,465.2 231.4,460.6 233.0,457.0 232.3,451.2 227.9,444.9Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M505.9,427.5 499.7,422.3 501.1,416.3 500.7,413.5 493.0,411.5 492.3,408.4 494.8,402.6 493.2,397.1 493.7,394.7 499.0,399.2 500.9,398.6 500.2,394.6 501.2,391.3 512.6,386.0 514.6,383.4 512.1,378.6 512.8,374.7 511.0,366.1 517.8,365.8 520.0,366.6 525.3,376.4 529.1,378.7 531.7,387.7 528.1,399.5 533.7,408.2 533.8,416.7 526.3,428.1 521.3,429.9 515.5,426.5 505.9,427.5Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M531.7,387.7 529.1,378.7 525.3,376.4 520.0,366.6 517.8,365.8 514.5,361.2 509.9,359.4 501.4,347.5 495.4,346.7 490.5,341.7 487.8,341.7 485.9,339.8 484.9,334.8 504.4,329.2 511.8,330.4 520.4,329.3 527.6,325.9 533.9,326.8 538.9,322.9 539.6,315.9 546.1,314.9 547.8,317.0 554.9,317.7 562.0,323.9 572.4,324.1 578.7,322.2 580.7,324.2 580.3,330.0 584.0,338.3 588.5,344.6 587.2,351.0 579.6,357.6 565.7,375.3 542.6,389.4 531.7,387.7Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M554.9,317.7 547.8,317.0 546.1,314.9 546.7,309.1 551.3,301.6 552.4,294.9 551.2,292.1 545.1,289.4 537.1,288.1 534.3,285.0 531.9,279.3 532.8,269.2 535.1,264.6 534.7,262.9 549.6,266.9 552.5,266.4 564.3,275.6 581.9,277.1 585.8,274.2 588.1,268.9 590.1,267.8 599.7,276.1 598.1,278.5 602.1,283.7 599.6,288.1 599.6,290.4 597.5,293.3 593.6,294.1 593.3,297.2 584.9,302.1 578.7,299.1 570.8,298.4 564.8,308.7 558.2,312.3 554.9,317.7Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M278.6,423.7 272.6,425.0 272.5,432.3 271.0,433.7 262.2,434.0 259.1,437.8 252.9,438.2 249.7,436.2 244.6,437.8 234.6,432.7 237.4,429.0 238.3,424.3 237.7,418.5 235.3,416.8 235.1,414.6 238.5,411.3 246.6,404.4 255.5,406.7 267.8,404.7 269.8,398.4 272.4,397.3 282.8,399.2 285.1,401.8 284.1,412.9 281.1,415.7 278.6,423.7Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path data-area="9" d="M463.0,308.5 461.4,328.2 452.3,330.3 447.5,345.8 448.7,351.0 453.9,357.9 455.7,366.6 460.6,377.3 471.7,385.5 479.4,388.1 477.4,394.2 479.4,399.3 479.2,402.9 473.4,407.6 469.1,407.4 456.8,411.9 452.0,402.5 452.4,388.8 449.8,382.9 439.4,376.7 436.5,377.9 434.8,383.8 427.7,380.6 418.9,388.1 415.3,386.6 409.4,390.4 400.0,386.3 390.7,387.5 379.7,379.7 386.4,376.0 388.5,373.4 385.6,369.0 386.0,359.9 384.5,355.7 381.5,352.3 379.1,345.9 378.8,342.9 380.7,340.7 380.6,339.1 374.7,334.1 373.3,327.8 369.1,326.8 359.1,327.8 357.1,325.7 350.3,325.7 347.6,327.7 342.3,326.3 335.8,328.3 334.7,328.0 333.9,323.1 331.9,320.5 334.8,316.7 338.7,314.5 340.2,311.4 340.5,305.4 341.7,304.1 350.4,308.1 358.5,307.3 361.2,309.4 365.7,310.4 370.0,308.7 381.9,307.6 394.9,302.9 401.5,303.9 405.4,301.9 409.3,296.3 407.5,291.4 407.6,288.1 410.7,286.2 418.3,286.6 432.4,293.0 436.5,298.6 442.7,302.9 444.3,306.6 447.4,309.0 450.9,308.6 452.5,305.0 463.0,308.5Z" fill="#a9dcd1" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path data-area="1" d="M600.0,434.1 609.6,423.2 612.7,415.6 620.6,413.1 629.3,415.3 640.0,414.4 637.2,419.1 637.8,422.7 648.5,423.8 661.6,430.1 664.0,434.2 660.7,445.5 658.0,449.6 653.5,462.2 646.7,469.9 646.6,473.5 648.3,476.2 656.4,480.6 656.0,486.9 635.5,492.0 628.5,498.0 624.8,496.8 623.4,491.3 621.1,489.8 618.8,493.0 613.0,495.7 608.3,490.1 604.8,488.4 593.0,490.9 591.0,488.5 590.8,484.4 589.0,481.3 591.8,476.2 591.8,471.4 595.7,467.6 594.0,458.4 594.7,452.6 598.5,437.9 600.0,434.1Z" fill="#ffc169" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M640.0,414.4 629.3,415.3 620.6,413.1 614.3,414.6 623.3,387.5 621.6,382.1 613.6,379.3 604.9,380.7 600.1,378.1 583.8,377.7 576.1,373.5 574.6,371.2 569.8,369.8 573.8,366.1 579.6,357.6 587.2,351.0 588.5,344.6 584.0,338.3 582.7,333.9 601.8,331.3 608.9,328.6 610.4,327.1 613.6,317.5 615.3,316.6 622.7,316.7 630.7,314.4 643.2,313.4 651.6,309.9 656.9,301.1 659.5,306.1 663.2,309.0 664.9,308.7 669.5,304.6 674.5,304.1 674.8,299.9 682.0,297.3 685.9,311.8 685.8,315.3 687.6,317.8 696.2,323.1 701.1,321.9 711.0,325.8 709.8,331.3 705.4,330.9 700.6,333.0 696.1,331.0 693.9,332.2 692.1,337.3 692.5,339.2 699.3,338.2 700.3,339.4 699.8,341.1 696.1,342.2 692.6,347.3 690.9,355.7 691.5,358.1 695.8,362.1 691.7,365.8 693.2,377.3 691.8,381.0 681.5,385.8 671.1,386.4 664.1,390.3 660.1,391.2 656.0,389.2 653.9,389.7 652.9,392.1 655.1,400.3 654.3,402.6 640.0,414.4Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M887.1,360.2 890.4,367.4 897.2,375.8 896.5,390.1 893.1,392.9 889.1,394.4 881.3,393.5 874.1,396.2 871.5,400.6 867.3,400.5 866.4,402.7 868.2,407.7 860.0,414.4 851.8,413.8 838.6,418.6 836.5,416.5 836.6,411.6 830.9,406.1 829.9,403.1 827.3,400.5 826.3,397.0 831.7,385.8 831.4,383.1 828.0,377.9 826.7,371.6 828.2,367.9 835.9,366.6 839.8,367.5 850.2,378.1 858.5,379.9 862.3,377.3 868.2,376.3 873.9,372.0 875.9,364.2 887.1,360.2Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M879.8,272.8 880.8,277.5 892.2,292.7 891.1,296.8 892.2,302.9 882.1,309.0 875.1,311.2 873.6,314.5 877.5,319.4 883.2,320.6 886.8,324.5 889.7,325.6 893.5,332.1 886.5,336.5 879.4,337.2 883.3,341.9 890.2,344.6 889.0,346.6 888.6,357.8 887.1,360.2 875.9,364.2 873.9,372.0 868.2,376.3 862.3,377.3 858.5,379.9 854.3,379.7 850.2,378.1 839.8,367.5 835.9,366.6 828.2,367.9 824.1,361.9 817.6,359.9 811.4,354.8 804.4,358.3 800.1,357.7 800.3,353.9 803.0,348.3 796.8,343.3 796.0,338.6 792.8,334.5 784.6,334.3 782.0,333.1 783.9,326.3 793.5,327.0 797.6,323.4 806.3,320.1 808.8,316.3 808.7,315.0 798.0,311.9 793.9,296.1 808.4,290.8 809.9,287.3 815.7,286.0 824.5,279.6 835.9,283.2 834.4,292.5 837.7,295.3 849.9,290.1 857.8,293.4 860.0,290.2 861.0,285.0 864.1,280.7 864.4,275.7 867.6,273.6 879.8,272.8Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path data-area="4" d="M691.8,381.0 702.3,384.0 707.4,388.8 704.0,389.0 702.7,390.7 704.7,405.3 697.6,405.3 696.5,409.0 693.0,410.9 691.1,414.9 692.3,418.5 696.9,422.0 707.5,425.5 713.3,424.3 716.9,429.0 720.3,431.0 727.9,430.2 729.5,433.9 727.9,439.4 723.2,443.2 713.0,445.7 701.8,443.5 701.5,442.3 704.3,439.8 704.1,437.8 695.1,438.1 688.6,446.7 684.8,448.7 683.5,454.3 680.5,457.0 673.1,459.4 664.6,459.1 653.5,462.2 658.0,449.6 660.7,445.5 664.0,434.2 661.6,430.1 648.5,423.8 637.8,422.7 637.2,419.1 640.0,414.4 654.3,402.6 655.1,400.3 652.9,392.1 653.9,389.7 656.0,389.2 660.1,391.2 664.1,390.3 671.1,386.4 681.5,385.8 691.8,381.0Z" fill="#a9dcd1" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M704.0,389.0 710.2,387.9 712.0,390.6 711.3,395.7 713.4,397.7 726.3,397.1 733.2,398.9 741.6,404.0 745.2,404.6 747.9,402.0 756.0,401.5 760.5,399.8 764.6,393.9 765.2,385.6 771.1,384.3 787.7,376.2 789.2,379.1 784.8,386.3 783.8,390.6 785.0,395.3 788.7,400.9 786.9,407.1 783.9,406.3 781.6,412.7 784.2,416.6 784.9,422.0 768.8,422.6 765.3,420.5 763.1,420.9 760.0,426.6 757.0,428.2 749.6,428.2 742.6,430.4 734.5,429.1 720.3,431.0 716.9,429.0 713.3,424.3 707.5,425.5 696.9,422.0 692.3,418.5 691.1,414.9 693.0,410.9 696.5,409.0 697.6,405.3 704.7,405.3 702.7,390.7 704.0,389.0Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M889.1,394.4 904.2,385.8 913.1,383.9 913.1,388.5 914.6,391.6 920.2,394.9 922.1,398.0 920.7,402.4 914.6,407.9 908.4,418.0 899.4,423.9 898.9,426.5 901.1,432.5 901.6,439.2 904.2,440.2 901.7,445.7 901.8,452.3 900.3,454.5 898.5,454.6 887.4,447.3 878.4,444.1 869.3,437.3 861.0,440.0 850.9,437.7 850.8,430.5 848.0,418.9 843.9,417.4 851.8,413.8 860.0,414.4 863.4,412.5 868.2,407.7 866.4,402.7 867.3,400.5 871.5,400.6 874.1,396.2 881.3,393.5 889.1,394.4Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M591.8,471.4 591.8,476.2 589.0,481.3 590.8,484.4 591.0,488.5 593.0,490.9 604.8,488.4 608.3,490.1 613.0,495.7 600.1,514.6 595.3,514.9 589.7,511.3 581.4,511.6 583.4,504.8 582.8,501.3 581.1,499.4 576.9,498.8 575.5,494.4 575.5,489.6 583.7,471.7 591.8,471.4Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M830.9,406.1 836.6,411.6 836.5,416.5 838.9,420.6 830.4,425.1 828.4,434.1 828.7,444.2 824.8,454.3 820.1,459.6 822.0,465.5 819.0,467.0 802.2,466.5 796.9,467.7 794.0,472.1 790.2,472.4 777.2,481.2 770.4,489.3 768.2,486.7 764.8,478.6 763.1,463.3 758.8,460.8 757.8,462.3 755.6,461.3 742.0,451.4 735.2,450.6 731.5,448.6 733.7,446.6 734.5,440.2 733.1,438.7 729.2,440.3 727.9,439.4 729.5,433.9 727.9,430.2 734.5,429.1 742.6,430.4 749.6,428.2 757.0,428.2 760.0,426.6 763.1,420.9 765.3,420.5 768.8,422.6 790.4,421.9 793.6,419.0 794.0,415.4 796.7,414.1 813.6,414.6 830.9,406.1Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M838.6,418.6 843.9,417.4 848.0,418.9 850.8,430.5 850.9,437.7 845.4,446.3 839.8,447.8 838.2,450.6 838.6,454.6 843.8,459.4 852.5,462.9 857.6,468.7 843.4,479.1 836.1,480.6 830.9,477.3 827.5,470.2 824.1,465.9 822.0,465.5 820.1,459.6 824.8,454.3 828.7,444.2 828.4,434.1 830.4,425.1 838.9,420.6 838.6,418.6Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M793.5,327.0 776.1,324.8 771.9,327.4 764.1,328.3 761.3,320.4 763.7,312.9 764.0,304.0 762.4,295.0 764.2,294.1 763.8,292.6 764.8,291.9 771.2,296.7 779.3,298.1 793.9,296.1 798.0,311.9 808.7,315.0 806.3,320.1 797.6,323.4 793.5,327.0Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M762.4,295.0 764.0,304.0 763.7,312.9 761.3,320.4 764.1,328.3 760.2,333.2 752.3,335.7 743.9,336.0 735.2,333.5 731.9,330.5 719.2,324.8 717.9,312.7 725.3,307.7 725.5,305.5 721.8,302.8 716.2,301.5 714.8,299.9 715.1,294.5 718.0,290.8 718.0,287.3 723.0,284.4 723.6,282.8 731.2,282.9 733.0,281.0 735.0,282.2 735.8,285.7 739.0,289.0 750.2,293.3 754.0,293.4 756.8,289.1 760.1,291.2 762.4,295.0Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path data-area="7" d="M159.0,458.0 159.6,455.5 157.9,451.9 153.2,452.1 149.1,448.4 145.2,447.2 139.9,448.7 138.5,443.2 135.7,441.1 134.9,438.0 128.9,438.8 127.0,444.9 125.6,442.4 125.1,443.7 123.5,442.2 123.3,440.2 122.0,440.6 118.4,437.7 118.4,439.0 117.1,437.5 117.1,435.2 115.4,437.3 109.7,434.5 109.9,433.2 111.1,433.7 113.2,431.5 112.5,428.6 113.2,429.4 113.8,428.2 113.5,430.7 116.9,431.8 116.8,430.2 121.2,428.8 120.1,425.2 121.9,426.4 123.0,424.8 119.6,422.4 117.0,423.5 117.8,421.5 116.1,418.5 115.2,412.4 115.5,410.8 118.3,409.8 122.7,411.4 128.7,419.5 129.3,422.7 126.6,423.1 127.5,423.5 126.6,425.7 128.3,426.5 130.7,432.5 132.0,431.3 130.6,427.7 132.1,425.0 133.2,424.8 135.2,429.0 136.6,429.3 147.0,426.0 150.7,426.7 154.3,424.0 147.5,423.0 143.3,424.7 141.5,421.0 137.5,418.1 141.1,420.2 138.5,417.7 139.1,414.8 136.5,414.8 136.8,413.9 134.6,413.5 134.9,412.3 132.9,411.4 134.6,410.6 132.9,407.2 137.7,405.1 141.8,406.4 143.3,404.2 141.5,401.4 143.4,400.6 144.5,402.0 144.4,399.7 149.4,397.1 148.4,396.8 149.2,395.2 148.4,393.9 145.6,395.1 142.8,393.9 140.0,395.5 137.1,393.2 137.5,388.9 136.5,388.9 140.8,385.8 137.9,381.1 135.8,379.8 146.1,372.5 148.8,368.8 160.4,361.9 163.1,362.4 166.6,367.0 172.6,384.5 170.9,389.2 162.1,394.8 160.4,401.4 157.6,405.1 157.4,406.4 160.5,409.4 161.8,413.6 164.7,416.1 174.4,416.4 176.7,421.2 183.7,425.3 187.1,430.9 189.5,430.3 191.5,426.4 193.7,426.5 199.0,427.1 202.2,432.4 208.8,431.0 215.9,433.5 221.4,444.7 206.6,450.0 197.3,450.1 186.2,453.1 172.0,452.6 166.1,456.4 159.0,458.0Z" fill="#a9dcd1" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M857.6,468.7 861.8,481.6 861.2,485.6 851.1,492.2 851.9,494.7 857.5,496.5 860.4,499.0 861.4,502.8 841.4,507.6 828.1,508.2 813.4,504.7 804.4,506.1 790.3,512.0 782.9,516.9 780.9,515.8 776.5,508.0 776.4,501.9 771.1,496.5 770.4,489.3 777.2,481.2 790.2,472.4 794.0,472.1 796.9,467.7 824.1,465.9 830.9,477.3 836.1,480.6 843.4,479.1 857.6,468.7Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M782.9,516.9 759.1,527.9 743.6,531.0 731.3,533.0 723.9,530.4 709.2,530.9 699.8,522.3 688.3,518.2 683.5,518.0 675.6,522.3 675.4,520.1 676.3,519.5 672.7,512.3 673.4,509.1 670.7,509.6 668.1,508.2 668.4,503.7 666.7,499.8 667.3,498.4 668.4,499.2 668.4,497.9 666.7,495.9 668.9,490.8 673.2,485.6 678.9,484.5 683.3,487.0 683.9,484.9 687.2,484.5 687.5,483.1 698.2,481.7 705.4,474.1 716.1,472.5 712.8,469.7 718.7,468.7 717.1,467.0 720.7,465.8 720.2,463.3 717.1,464.1 718.6,461.9 721.3,461.6 721.4,456.9 724.3,455.8 725.9,451.2 731.5,448.6 735.2,450.6 742.0,451.4 755.6,461.3 757.8,462.3 758.8,460.8 763.1,463.3 764.8,478.6 768.2,486.7 770.4,489.3 771.1,496.5 776.4,501.9 776.5,508.0 780.9,515.8 782.9,516.9Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M599.7,276.1 609.7,274.0 612.2,276.6 611.9,280.0 627.0,286.6 636.9,286.6 647.9,294.1 654.4,294.5 656.9,301.1 651.6,309.9 643.2,313.4 630.7,314.4 622.7,316.7 615.3,316.6 613.6,317.5 610.4,327.1 601.8,331.3 582.7,333.9 580.3,330.0 580.7,324.2 578.7,322.2 572.4,324.1 562.0,323.9 554.9,317.7 558.2,312.3 564.8,308.7 570.8,298.4 578.7,299.1 584.9,302.1 593.3,297.2 593.6,294.1 597.5,293.3 599.6,290.4 599.6,288.1 602.1,283.7 598.1,278.5 599.7,276.1Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M350.6,425.4 352.0,429.8 368.2,444.8 367.9,446.8 359.9,451.0 358.8,455.0 360.0,464.6 358.0,467.7 357.8,470.6 354.2,473.2 356.1,479.4 354.3,486.4 351.7,486.1 339.5,490.8 335.3,489.0 333.6,485.8 330.5,484.7 324.3,471.3 321.4,469.5 315.0,468.9 306.6,460.6 294.5,469.3 292.7,468.6 291.1,464.8 298.3,462.8 301.5,451.6 315.8,439.4 327.9,434.3 343.2,419.8 350.6,425.4Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M710.2,387.9 709.0,380.6 710.7,379.7 711.4,376.2 715.1,374.5 713.8,371.5 714.6,369.5 721.8,365.7 724.0,363.0 728.7,361.2 737.7,359.7 745.1,360.8 756.2,359.6 763.5,355.3 769.9,357.7 778.8,354.6 797.0,356.7 792.7,360.0 789.2,359.6 787.1,362.9 780.4,365.3 779.5,367.5 773.1,368.4 771.3,375.7 772.3,380.3 771.1,384.3 765.2,385.6 764.6,393.9 760.5,399.8 756.0,401.5 747.9,402.0 745.2,404.6 741.6,404.0 733.2,398.9 726.3,397.1 713.4,397.7 711.3,395.7 712.0,390.6 710.2,387.9Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><path  d="M850.9,437.7 861.0,440.0 869.3,437.3 878.4,444.1 887.4,447.3 898.5,454.6 900.3,454.5 901.8,452.3 901.7,445.7 904.2,440.2 915.2,441.9 915.8,451.2 913.6,463.0 915.5,467.6 915.0,471.0 912.0,474.0 877.7,469.0 873.9,472.8 864.4,472.0 857.6,468.7 852.5,462.9 843.8,459.4 838.6,454.6 838.2,450.6 839.8,447.8 845.4,446.3 850.9,437.7Z" fill="#d4e7e5" fill-rule="evenodd" stroke="#f9ffff" stroke-width="1.3" stroke-linejoin="round"/><text x="575" y="189" font-size="17" font-weight="500" fill="#70989e" text-anchor="middle" >K A R A D E N İ Z</text><text x="351" y="607" font-size="17" font-weight="500" fill="#70989e" text-anchor="middle" >A K D E N İ Z</text><g data-city="0" role="button" aria-label="İstanbul" aria-pressed="false" tabindex="0" style="cursor:pointer"><path d="M233 263 L240 213" stroke="#087368" stroke-width="1.8"/><circle cx="233" cy="263" r="20" fill="#087368" class="halo" opacity=".12"/><circle cx="233" cy="263" r="12" fill="#087368" class="pin" stroke="white" stroke-width="3"/><circle cx="233" cy="263" r="4" fill="#eaffff" class="middle"/><rect x="184.0" y="194" width="112" height="38" rx="10" fill="white" class="nbase" stroke="#92bbb9" stroke-width="1"/><text x="240" y="220" font-size="20" font-weight="700" fill="#0d3746" text-anchor="middle" class="nlabel">İstanbul</text></g><g data-city="1" role="button" aria-label="Kahramanmaraş" aria-pressed="true" tabindex="0" style="cursor:pointer"><path d="M623 477 L474 468" stroke="#087368" stroke-width="1.8"/><circle cx="623" cy="477" r="20" fill="#ffb549" class="halo" opacity=".26"/><circle cx="623" cy="477" r="12" fill="#0d3746" class="pin" stroke="white" stroke-width="3"/><circle cx="623" cy="477" r="4" fill="#ffb549" class="middle"/><rect x="376.0" y="449" width="196" height="38" rx="10" fill="#0d3746" class="nbase" stroke="#92bbb9" stroke-width="1"/><text x="474" y="475" font-size="20" font-weight="700" fill="white" text-anchor="middle" class="nlabel">Kahramanmaraş</text></g><g data-city="2" role="button" aria-label="Hatay" aria-pressed="false" tabindex="0" style="cursor:pointer"><path d="M586 561 L493 586" stroke="#087368" stroke-width="1.8"/><circle cx="586" cy="561" r="20" fill="#087368" class="halo" opacity=".12"/><circle cx="586" cy="561" r="12" fill="#087368" class="pin" stroke="white" stroke-width="3"/><circle cx="586" cy="561" r="4" fill="#eaffff" class="middle"/><rect x="448.5" y="567" width="89" height="38" rx="10" fill="white" class="nbase" stroke="#92bbb9" stroke-width="1"/><text x="493" y="593" font-size="20" font-weight="700" fill="#0d3746" text-anchor="middle" class="nlabel">Hatay</text></g><g data-city="3" role="button" aria-label="Gaziantep" aria-pressed="false" tabindex="0" style="cursor:pointer"><path d="M645 508 L740 545" stroke="#087368" stroke-width="1.8"/><circle cx="645" cy="508" r="20" fill="#087368" class="halo" opacity=".12"/><circle cx="645" cy="508" r="12" fill="#087368" class="pin" stroke="white" stroke-width="3"/><circle cx="645" cy="508" r="4" fill="#eaffff" class="middle"/><rect x="671.0" y="526" width="138" height="38" rx="10" fill="white" class="nbase" stroke="#92bbb9" stroke-width="1"/><text x="740" y="552" font-size="20" font-weight="700" fill="#0d3746" text-anchor="middle" class="nlabel">Gaziantep</text></g><g data-city="4" role="button" aria-label="Malatya" aria-pressed="false" tabindex="0" style="cursor:pointer"><path d="M689 430 L680 375" stroke="#087368" stroke-width="1.8"/><circle cx="689" cy="430" r="20" fill="#087368" class="halo" opacity=".12"/><circle cx="689" cy="430" r="12" fill="#087368" class="pin" stroke="white" stroke-width="3"/><circle cx="689" cy="430" r="4" fill="#eaffff" class="middle"/><rect x="624.0" y="356" width="112" height="38" rx="10" fill="white" class="nbase" stroke="#92bbb9" stroke-width="1"/><text x="680" y="382" font-size="20" font-weight="700" fill="#0d3746" text-anchor="middle" class="nlabel">Malatya</text></g><g data-city="5" role="button" aria-label="Manisa" aria-pressed="false" tabindex="0" style="cursor:pointer"><path d="M214 406 L266 450" stroke="#087368" stroke-width="1.8"/><circle cx="214" cy="406" r="20" fill="#087368" class="halo" opacity=".12"/><circle cx="214" cy="406" r="12" fill="#087368" class="pin" stroke="white" stroke-width="3"/><circle cx="214" cy="406" r="4" fill="#eaffff" class="middle"/><rect x="216.0" y="431" width="100" height="38" rx="10" fill="white" class="nbase" stroke="#92bbb9" stroke-width="1"/><text x="266" y="457" font-size="20" font-weight="700" fill="#0d3746" text-anchor="middle" class="nlabel">Manisa</text></g><g data-city="6" role="button" aria-label="Eskişehir" aria-pressed="false" tabindex="0" style="cursor:pointer"><path d="M316 343 L293 298" stroke="#087368" stroke-width="1.8"/><circle cx="316" cy="343" r="20" fill="#087368" class="halo" opacity=".12"/><circle cx="316" cy="343" r="12" fill="#087368" class="pin" stroke="white" stroke-width="3"/><circle cx="316" cy="343" r="4" fill="#eaffff" class="middle"/><rect x="229.5" y="279" width="127" height="38" rx="10" fill="white" class="nbase" stroke="#92bbb9" stroke-width="1"/><text x="293" y="305" font-size="20" font-weight="700" fill="#0d3746" text-anchor="middle" class="nlabel">Eskişehir</text></g><g data-city="7" role="button" aria-label="İzmir" aria-pressed="false" tabindex="0" style="cursor:pointer"><path d="M153 425 L86 470" stroke="#087368" stroke-width="1.8"/><circle cx="153" cy="425" r="20" fill="#087368" class="halo" opacity=".12"/><circle cx="153" cy="425" r="12" fill="#087368" class="pin" stroke="white" stroke-width="3"/><circle cx="153" cy="425" r="4" fill="#eaffff" class="middle"/><rect x="45.0" y="451" width="82" height="38" rx="10" fill="white" class="nbase" stroke="#92bbb9" stroke-width="1"/><text x="86" y="477" font-size="20" font-weight="700" fill="#0d3746" text-anchor="middle" class="nlabel">İzmir</text></g><g data-city="8" role="button" aria-label="Van" aria-pressed="false" tabindex="0" style="cursor:pointer"><path d="M932 421 L910 362" stroke="#087368" stroke-width="1.8"/><circle cx="932" cy="421" r="20" fill="#087368" class="halo" opacity=".12"/><circle cx="932" cy="421" r="12" fill="#087368" class="pin" stroke="white" stroke-width="3"/><circle cx="932" cy="421" r="4" fill="#eaffff" class="middle"/><rect x="875.5" y="343" width="69" height="38" rx="10" fill="white" class="nbase" stroke="#92bbb9" stroke-width="1"/><text x="910" y="369" font-size="20" font-weight="700" fill="#0d3746" text-anchor="middle" class="nlabel">Van</text></g><g data-city="9" role="button" aria-label="Ankara" aria-pressed="false" tabindex="0" style="cursor:pointer"><path d="M428 333 L469 286" stroke="#087368" stroke-width="1.8"/><circle cx="428" cy="333" r="20" fill="#087368" class="halo" opacity=".12"/><circle cx="428" cy="333" r="12" fill="#087368" class="pin" stroke="white" stroke-width="3"/><circle cx="428" cy="333" r="4" fill="#eaffff" class="middle"/><rect x="416.5" y="267" width="105" height="38" rx="10" fill="white" class="nbase" stroke="#92bbb9" stroke-width="1"/><text x="469" y="293" font-size="20" font-weight="700" fill="#0d3746" text-anchor="middle" class="nlabel">Ankara</text></g><path d="M48 644 L1017 644" stroke="#c5dede" stroke-width="1.3"/><text x="48" y="679" font-size="20" font-weight="500" fill="#355b6c" text-anchor="start" >Konumlar yaklaşık gösterilmiştir. Şehir değerlerinin kayıt tarihi bilinmiyor.</text><rect x="1040" y="24" width="375" height="672" rx="24" fill="#0d3746" /><text x="1071" y="75" font-size="18" font-weight="700" fill="#88ddcb" text-anchor="start" >BİYO-NEFES   /   R13</text><path d="M1070 100 L1386 100" stroke="#3e6570" stroke-width="1.3"/><text x="1071" y="160" font-size="33" font-weight="700" fill="white" text-anchor="start" id="mapName">Kahramanmaraş</text><text x="1073" y="200" font-size="19" font-weight="500" fill="#d6edeb" text-anchor="start" id="mapCoord">37,575° K    36,922° D</text><text x="1071" y="273" font-size="21" font-weight="500" fill="#e5f3f2" text-anchor="start" >Hava kalitesi indeksi</text><text x="1070" y="337" font-size="54" font-weight="700" fill="white" text-anchor="start" id="mapAQI">142</text><text x="1210" y="337" font-size="24" font-weight="700" fill="#a1daca" text-anchor="start" >HKİ</text><path d="M1071 365 L1384 365" stroke="#406872" stroke-width="1.3"/><text x="1071" y="409" font-size="21" font-weight="500" fill="#e5f3f2" text-anchor="start" >Dış ortam PM₂,₅</text><text x="1070" y="471" font-size="51" font-weight="700" fill="white" text-anchor="start" id="mapPM">79,0</text><text x="1210" y="471" font-size="24" font-weight="700" fill="#a1daca" text-anchor="start" >µg/m³</text><rect x="1068" y="509" width="317" height="48" rx="12" fill="#ffdeac" /><text x="1226.5" y="540" font-size="19" font-weight="700" fill="#5c3700" text-anchor="middle" >Örnek veri  •  R12 arşivi</text><text x="1071" y="598" font-size="21" font-weight="400" fill="#f3fffd" text-anchor="start" >Değerler doğrulanmadı.</text><text x="1071" y="627" font-size="21" font-weight="400" fill="#f3fffd" text-anchor="start" >Bu konum için çadır içi</text><text x="1071" y="656" font-size="21" font-weight="400" fill="#f3fffd" text-anchor="start" >ölçüm bulunmuyor.</text></svg></div>
+<div id="mini" role="status" class="mini"></div>
+<div id="touchCities" class="tabs" role="group" aria-label="Haritadan konum seç"></div>
+<p class="fine">Kaynak, proje arşivindeki tarihsiz örnek listedir. İstasyon kimliği, ölçüm zamanı ve HKİ yöntemi belirtilmediği için değerlerin güncelliği doğrulanamıyor. Seçiminiz sensör kaydını veya çadır hesabını değiştirmez. Harita sınırları Natural Earth 1:10m verisinden genelleştirilmiştir.</p>
+<div class="row"><button id="compare" aria-expanded="false" aria-controls="cityTable">10 konumu tabloda göster</button><a class="out" target="_blank" rel="noopener noreferrer" href="https://www.turkiye.gov.tr/cevre-ve-sehircilik-ulusal-hava-kalite-izleme-agi">Ulusal Hava Kalitesi İzleme Ağı ↗</a></div>
+<div id="cityTable" class="scroll" tabindex="0" role="region" aria-label="Konumların karşılaştırması" hidden></div>
+</section>
+<section id="arsiv">
+<div class="sectionhead"><div><div class="kicker">02 &nbsp; / &nbsp; 15 Temmuz 2025</div><h2>Kayıtları zaman içinde izleyin</h2></div>
+<div class="row"><button id="export" class="primary">Seçimi indir · CSV ↓</button><button id="exportAll">434 kaydı indir ↓</button></div></div>
+<p class="intro">Üç CSV’deki 600 satırın 166’sı aynı zaman damgası ve aynı değerlerle yineleniyor. Kalan 434 kaydın A1 ve A2 bölümlerinde tüm kanallar simülasyonla uyumlu. B ve C’de gaz ve ışık kanalında analog giriş izi var. Sıcaklık, nem ve TDS simülasyonla uyumlu. Dönemin yazılım sürümü kesinleşmedi.</p>
+<div class="card">
+<div class="row between"><div class="tabs" id="groups" role="group" aria-label="Veri kesiti"><button data-group="last" aria-pressed="true">Son 108 sn</button><button data-group="C">C · Akşam</button><button data-group="B">B · 73 ham</button><button data-group="subset">B · 63 seçili</button><button data-group="A1">A1 · Test</button><button data-group="A2">A2 · Test</button></div>
+<label for="metric" class="sr">Gösterge</label><select id="metric"><option value="co2">Gaz indeksi</option><option value="temp">Sıcaklık (°C)</option><option value="hum">Bağıl nem (%)</option><option value="tds">TDS (ppm)</option><option value="lux">Bağıl ışık</option></select></div>
+<div class="stats" id="stats"></div>
+<svg id="series" role="img" aria-label="Zamana göre sensör sinyali" xmlns="http://www.w3.org/2000/svg"></svg>
+<div class="controls"><button id="play">▶ Oynat</button><input type="range" id="cursor" min="0" max="7" value="7" aria-label="Kayıt sırası"><output id="playTime" for="cursor"></output></div>
+<p id="insight" class="note"></p>
+<div class="fine" id="scope"></div>
+<details id="sheet"><summary>Seçili kesitin tüm verilerini aç</summary><div class="scroll" id="archiveTable" tabindex="0" role="region" aria-label="Seçilen arşiv kesiti"></div></details>
+</div>
+<p class="fine">Oynatma, arşivi hızlandırılmış sırayla gösterir. Yatay eksen kayıt zamanıdır. Standart sapma hesabında n−1 kullanılır. CSV’deki CO₂ ve ışık sütunlarını sırasıyla gaz indeksi ve bağıl ışık olarak gösteriyoruz. Ölçü birimi etiketleri bağımsız kalibrasyon kanıtı sunmuyor. Sıcaklık, nem ve TDS değerlerinin birimleri arşivdeki adlandırmayı izliyor.</p>
+</section>
+<section id="model">
+<div class="sectionhead"><div><div class="kicker">03 &nbsp; / &nbsp; 2B akış simülasyonu</div><h2>Ön filtre neyi değiştiriyor?</h2></div><span class="tag">Model çıktısı</span></div>
+<p class="intro">İki senaryoyu yan yana inceleyin. Sonuçlar 23,04 m³ çadır modelinde 1,10 m yükseklik için hesaplandı. Farklar ilk seçime göre gösterilir.</p>
+<div class="card">
+<div class="scenarios"><label>İlk senaryo<select id="baseline"><option value="0" >S0 · Doğal sızıntı</option><option value="1" selected>S1 · Ön filtre</option><option value="2" >S2 · Ön filtre + alg</option><option value="3" >S2+ · HEPA + alg</option></select></label>
+<label>İkinci senaryo<select id="candidate"><option value="0" >S0 · Doğal sızıntı</option><option value="1" >S1 · Ön filtre</option><option value="2" selected>S2 · Ön filtre + alg</option><option value="3" >S2+ · HEPA + alg</option></select></label></div>
+<div id="bars" role="status"></div>
+<p class="note" id="modelNote"></p>
+<details open><summary>Dört senaryoyu incele</summary>
+<div class="scroll" tabindex="0" role="region" aria-label="Dört çadır senaryosu"><table><thead><tr><th>Çadır senaryosu</th><th>PM₂,₅ (µg/m³)</th><th>CO₂ ort. (ppm)</th><th>CO₂ tepe (ppm)</th></tr></thead><tbody><tr><td>S0 · Doğal sızıntı</td><td>64,86</td><td>1.369,9</td><td>1.424,1</td></tr><tr><td>S1 · Ön filtre</td><td>21,98</td><td>1.358,0</td><td>1.389,4</td></tr><tr><td>S2 · Ön filtre + alg</td><td>21,98</td><td>709,2</td><td>731,5</td></tr><tr><td>S2+ · HEPA + alg</td><td>12,40</td><td>709,2</td><td>731,5</td></tr></tbody></table></div></details>
+<p class="fine">S0 doğal sızıntıyı, S1 ön filtreyi, S2 iki kademeyi, S2+ ise yüksek verimli filtre eklenen iki kademeyi temsil eder. R12 Tablo 9’daki hesaplar aktarılmıştır. Kaynak model bu ekranda yeniden çözülmez. Sonuçlar saha güvenliği, radon giderimi veya sağlık değerlendirmesi sağlamaz.</p>
+</div>
+</section>
+<section id="maket">
+<div class="sectionhead"><div><div class="kicker">04 &nbsp; / &nbsp; Dijital model ve maket</div><h2>Üç kemerli istasyon</h2></div><a class="secondary" id="glb" href="./r13/istasyon.glb" download="BN_AlgKubbesi.glb">3B dosyayı indir ↓</a></div>
+<div class="studio">
+<div id="screen"><canvas id="cad" tabindex="0" aria-label="İstasyonun etkileşimli 3B modeli. Sürükleyerek veya yön tuşlarıyla döndürün."></canvas>
+<img hidden id="fallback" width="960" height="812" alt="Dijital modelin perspektif görünümü">
+<span id="sceneStatus">3B görünüm hazırlanıyor</span></div>
+<div class="tools">
+<h3>Görüş açısı</h3><div class="tabs" id="viewButtons" role="group" aria-label="Görüş açısı"><button data-cam="0" aria-pressed="true">Çapraz</button><button data-cam="1">Ön</button><button data-cam="2">Yan</button><button data-cam="3">Üst</button></div>
+<label for="zoom">Yakınlık</label><input id="zoom" type="range" value="100" min="50" max="230">
+<label for="explode">Parçaları ayır</label><input id="explode" type="range" value="0" min="0" max="100">
+<label for="layer">Görünen parçalar</label><select id="layer"><option value="all">Tüm bileşenler</option><option value="frame">Kemerler ve gövde</option><option value="tubes">Kolonlar ve kapaklar</option><option value="green">Bitkisel yüzeyler</option><option value="seat">Oturma elemanları</option><option value="filter">Ön filtre ve elektronik</option></select>
+<button id="reset">Görünümü sıfırla</button>
+</div></div>
+<p class="fine">66.220 üçgenden oluşan GLB dosyasını sürükleyerek döndürün. Ayrıştırma, dijital malzeme gruplarını gösterir. Sekiz STL baskı parçasının gerçek montaj sırasını temsil etmez. Dijital ağın kapalı olması fiziksel sızdırmazlığı kanıtlamaz.</p>
+<div class="views" aria-label="İstasyon çizimleri" role="group"><a class="view" href="./ref_01_ust.png" aria-haspopup="dialog"><img src="./ref_01_ust.jpg" alt="" loading="lazy" width="320" height="190"><span>Üst görünüş <span aria-hidden="true">↗</span></span></a><a class="view" href="./ref_02_yan.png" aria-haspopup="dialog"><img src="./ref_02_yan.jpg" alt="" loading="lazy" width="320" height="190"><span>Yan görünüş <span aria-hidden="true">↗</span></span></a><a class="view" href="./ref_03_persp.png" aria-haspopup="dialog"><img src="./ref_03_persp.jpg" alt="" loading="lazy" width="320" height="190"><span>Perspektif <span aria-hidden="true">↗</span></span></a><a class="view" href="./ref_04_render.png" aria-haspopup="dialog"><img src="./ref_04_render.jpg" alt="" loading="lazy" width="320" height="190"><span>Tasarım görseli <span aria-hidden="true">↗</span></span></a></div>
+<dialog id="viewer" aria-labelledby="viewName"><div class="row between"><h3 id="viewName">Tasarım</h3><button id="shut" autofocus>Kapat ×</button></div>
+<img id="viewImage" alt=""><div class="row between"><button id="prev" aria-label="Önceki çizim">← Önceki</button><output id="viewIndex"></output><button id="next" aria-label="Sonraki çizim">Sonraki →</button></div></dialog>
+<figure class="card photo"><img alt="Atölyedeki kemerli baskı maketinin üç görünümü ve ayrı reaktör fotoğrafı" width="1550" height="707" src="./r13/maket.jpg" loading="lazy">
+<figcaption>R12, Şekil 7 · 1:20 ölçekli proje maketi ve ayrı düzenek. Tam boy istasyon sahada sınanmadı.</figcaption></figure>
+</section>
+<section id="cihaz">
+<div class="sectionhead"><div><div class="kicker">05 &nbsp; / &nbsp; ESP32 · Firebase</div><h2>İstasyonun son kaydı</h2></div><span id="conn" class="tag">Bağlantı kapalı</span></div>
+<div class="card">
+<p class="intro">ESP32’nin Firebase’e gönderdiği son kaydı bir kez okuyabilir veya beş dakika boyunca yaklaşık 15 saniyede bir kontrol edebilirsiniz. Başka bir sekmeye geçerseniz izleme durur.</p>
+<div class="row"><button class="primary" id="read">Son kaydı getir</button><button id="watch" aria-pressed="false">5 dakika izle</button><button hidden id="clear">Görünümü temizle</button></div>
+<p id="readMsg" role="status" class="fine">Henüz sorgu yapılmadı. İnternet bağlantısı ve cihaz belgesine okuma izni gerekir.</p>
+<div id="device"></div>
+<p class="fine">Kayıt saati ile sorgu saatini karşılaştırın. Eski bir kayıt, cihazın şu anda çalıştığını göstermez. Bu bölüm yalnızca sensör verilerini okur. Ziyaretçi kaydı oluşturmaz, arşivi ve model sonuçlarını değiştirmez.</p>
+</div>
+</section>
+<section id="notlar">
+<div class="sectionhead"><div><div class="kicker">06 &nbsp; / &nbsp; Okuma rehberi</div><h2>Veriler nasıl yorumlanmalı?</h2></div></div>
+<details><summary>108 saniye neden önemli?</summary><p>Sensörün sekiz ardışık kaydı ilk ve son değer arasında bir düşüş gösteriyor. Dördüncü noktadan beşinciye çıkış var. Tek olay üzerinden biyolojik giderim veya güvenilir bir sönüm sabiti çıkarılamaz.</p></details>
+<details><summary>%66,11 hangi karşılaştırmaya ait?</summary><p>Çadır modelinde S0 ve S1 arasındaki PM₂,₅ farkı 64,86’dan 21,98 µg/m³’e düşüşe karşılık geliyor. S2’de değer aynı kalıyor. Haritadaki dış ortam örnekleri bu oranın paydası değil.</p></details>
+<details><summary>Bu panel sağlık veya güvenlik kararı verebilir mi?</summary><p>Hayır. Raporlanan çalışma bir araştırma prototipiyle sınırlı. Hava kalitesi ve sağlık kararlarında yetkili kurumların değerlendirmeleri esas alınmalıdır.</p></details>
+<details><summary>Veriler hangi çalışmalardan geliyor?</summary><p>Görseller proje arşivinden, kayıtlar 15 Temmuz 2025 tarihli üç CSV dosyasından alındı. Kayıt anında kullanılan yazılımın sürümü doğrulanmadı. Gaz indeksinin değişimi tek başına biyolojik arıtma verimini göstermez.</p><p>Veri dosyalarının kök adı BIQ-Alg_Sensor_Data_2025-07-15. Dışa aktarılan CSV’de F1 özgün dosyayı, F2 ve F3 sırasıyla -1 ve -2 ekli dosyaları gösterir. Eğik çizgiden sonraki sayı, başlık satırı dâhil kaynak satır numarasıdır. B kesitinde gaz indeksi 40 ile 40.000 arasında olan 63 satır seçildi. Üst sınır 50.000’e çıkarılırsa 42.703,67 değerli satır da seçilir. Bu eşikler veri seçimi içindir.</p><p>Konumlar R12’deki yaklaşık işaretlerden, sınırlar Natural Earth 4.1.0, 1:10m, QGIS dünya katmanından alındı. Modellemede R12 Tablo 9 değerleri kullanıldı. Kod ve sunum düzeninde üretken yapay zekâ desteği kullanıldı.</p></details>
+</section>
+</main>
+<footer><div class="wrap row between"><strong>BİYO-NEFES &nbsp; / &nbsp; R13</strong><a href="#ana">Başa dön ↑</a></div></footer>
+<script src="./r13/station.js?v=56f81afe97" defer></script>
 </body>
 </html>
