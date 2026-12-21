@@ -171,147 +171,16 @@ function scenario(){
  $('modelNote').textContent=first===next?'İki seçim aynı. Farklı bir senaryo seçin.':first.val[0]===next.val[0]?'İki senaryoda PM₂,₅ aynı. Model, ön filtreye alg modülü eklenince PM₂,₅ için ek azalma öngörmüyor.':first.val[1]===next.val[1]?'S2 ve S2+ için hesaplanan ortalama CO₂ aynı. Değişen değer partikül yoğunluğu.':'İki senaryo arasındaki hesap farkı, tek başına bir parçanın sahadaki verimini göstermez.';
 }
 
-// R13 · Archive, scenario and remote station values stay separate.
-const toValue=f=>{
- const raw=f?.doubleValue??f?.integerValue??f?.stringValue;
- if(typeof raw!=='number'&&typeof raw!=='string')return null;
- if(!/^-?\d+(?:\.\d+)?$/.test(String(raw)))return null;
- return Number.isFinite(Number(raw))?Number(raw):null;
-};
-function parseSensor(fields){
- const defs=[['co2','Gaz indeksi'],['mq135_value','MQ-135 ham değer'],['temperature','Sıcaklık (°C)'],['humidity','Nem (%)'],['tds_value','TDS (ppm)'],['light_value','Bağıl ışık']];
- const data=defs.map(([k,name])=>[name,toValue(fields?.[k])]).filter(([,v])=>v!==null);
- const raw=fields?.timestamp?.timestampValue;
- let clock=raw?Date.parse(raw):NaN;
- const epoch=toValue(fields?.timestamp);
- if(!Number.isFinite(clock)&&epoch>=1e9&&epoch<1e10)clock=epoch*1000;
- if(!Number.isFinite(clock)&&epoch>=1e12&&epoch<1e13)clock=epoch;
- return {data,clock};
-}
-// Read only the original ESP32 document. No visitor records or synthetic fallback.
-// Public web-app identifiers already used by this Firebase project's web client.
-// No credentials, users, tokens or sensor documents are committed here.
-const stationConfig = {"apiKey": "AIzaSyBvJNWLHjMqlhAdZXSBqHQuPNnnImNZd4Q", "appId": "1:1014289654311:web:e37e2a3ffe78a3cc4ba402", "authDomain": "biqalgco2-hava-istasyonu.firebaseapp.com", "projectId": "biqalgco2-hava-istasyonu"};
-let sensorAuth=null;
-async function sensorSession(){
- if(!sensorAuth){
-  sensorAuth=(async()=>{
-   const [{initializeApp},{initializeAuth,signInAnonymously,inMemoryPersistence}]=await Promise.all([
-    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
-    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js")
-   ]);
-   const app=initializeApp(stationConfig);
-   const auth=initializeAuth(app,{persistence:inMemoryPersistence});
-   return {auth,signInAnonymously};
-  })().catch(error=>{sensorAuth=null;throw error;});
- }
- const {auth,signInAnonymously}=await sensorAuth;
- const user=auth.currentUser || (await signInAnonymously(auth)).user;
- return user.getIdToken();
-}
-function sensorError(e){
- switch(e.code){
- case 'auth/operation-not-allowed':case 'auth/admin-restricted-operation':return 'Bu projede anonim Firebase oturumu kullanılamıyor. Cihaz kaydı alınamadı.';
- case 'auth/invalid-api-key': case 'auth/app-not-authorized': case 'auth/unauthorized-domain':return 'Firebase bu web uygulamasından oturum açılmasına izin vermedi.';
- case 'auth/too-many-requests':case 'auth/quota-exceeded':return 'Firebase istek sınırına ulaşıldı. Daha sonra yeniden deneyin.';
- case 'auth/network-request-failed':return 'Firebase oturum sunucusuna ulaşılamadı.';
- default: return e.name==='AbortError'?'Sorgu zaman aşımına uğradı.':String(e.code||'').startsWith('auth/')?'Firebase oturumu açılamadı.':'Bağlantı kurulamadı. Arşiv ve model bölümlerini inceleyebilirsiniz.';
- }
-}
-
-const sensorDocument = 'https://firestore.googleapis.com/v1/projects/biqalgco2-hava-istasyonu/databases/(default)/documents/artifacts/default-app-id/public/data/sensors/current_data';
-const deviceFields = ['co2','mq135_value','temperature','humidity','tds_value','light_value','timestamp'];
-const deviceUrl = sensorDocument+'?'+deviceFields.map(k=>'mask.fieldPaths='+k).join('&');
-const localClock=ms=>new Date(ms).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'short',timeStyle:'medium'});
-let watchEnd=0,watchTimer=0,request=null,prevTime=null;
-
-function deviceControls(){
- $('read').disabled=Boolean(request||watchEnd);
- $('watch').disabled=Boolean(request&&!watchEnd);
- $('watch').textContent=watchEnd?'İzlemeyi durdur':'5 dakika izle';
- $('watch').setAttribute('aria-pressed',String(Boolean(watchEnd)));
- $('clear').hidden=Boolean(watchEnd||request||!$('device').childElementCount);
-}
-function stopWatch(note){
- clearTimeout(watchTimer);watchEnd=0;
- if(request){request.abort();request=null;}
- if(note){$('conn').textContent=note;}
- deviceControls();
-}
-function deviceError(reason){
- stopWatch('Kayıt alınamadı');
- $('device').replaceChildren();$('readMsg').textContent=reason;
- prevTime=null;deviceControls();
-}
-function displayRecord(fields,updated){
- const {data,clock}=parseSensor(fields);
- if(!data.length){deviceError('Belgede desteklenen sayısal bir kanal yok.');return;}
- const list=document.createElement('div');list.className='stats';
- for(const [name,n] of data){
-  const block=document.createElement('div'),legend=document.createElement('small'),value=document.createElement('strong');
-  legend.textContent=name;value.textContent=fmt(n);block.append(legend,value);list.appendChild(block);
- }
- $('device').replaceChildren(list);
- const hasTime=Number.isFinite(clock);
- const change=hasTime&&prevTime!==null&&clock===prevTime?' · Aynı kayıt':'';
- const status=hasTime?'Kayıt zamanı '+localClock(clock)+' (TSİ)'+change:'Cihazın kayıt zamanı bilinmiyor';
- const update=Date.parse(updated);
- $('readMsg').textContent=status+'. '+(!hasTime&&Number.isFinite(update)?'Belge güncellemesi '+localClock(update)+' (TSİ). ':'')+'Son sorgu '+localClock(Date.now())+' (TSİ).';
- prevTime=hasTime?clock:null;
- $('conn').textContent=watchEnd?'İzleme açık · 15 sn':'Son kayıt okundu';
-}
-async function readDevice(){
- if(request)return;
- const current=new AbortController();
- request=current;deviceControls();
- $('conn').textContent='Sorgulanıyor…';
- if(!$('device').childElementCount)$('readMsg').textContent='Firebase yanıtı bekleniyor…';
- const expiry=setTimeout(()=>{if(request===current)deviceError('Sorgu zaman aşımına uğradı.');},18000);
- try{
-  const token=await sensorSession();
-  if(request!==current)return;
-  const r=await fetch(deviceUrl,{method:'GET',headers:{Authorization:'Bearer '+token},credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',redirect:'error',signal:current.signal});
-  if(request!==current)return;
-  if(!r.ok){
-   deviceError([401,403].includes(r.status)?'Firebase, bu oturum için okuma izni vermedi.':r.status===404?'Cihazın kayıt belgesi bulunamadı.':'Sunucu isteği karşılayamadı. Daha sonra tekrar deneyin.');
-   return;
-  }
-  const record=await r.json();
-  if(request===current)displayRecord(record.fields,record.updateTime);
- }catch(e){
-  if(request===current)deviceError(sensorError(e));
- }finally{
-  clearTimeout(expiry);
-  if(request===current){
-   request=null;deviceControls();
-   if(watchEnd){
-    const remaining=watchEnd-Date.now();
-    if(remaining<=0)stopWatch('İzleme tamamlandı');
-    else watchTimer=setTimeout(()=>Date.now()>=watchEnd?stopWatch('İzleme tamamlandı'):readDevice(),Math.min(15000,remaining));
-   }
-  }
- }
-}
+// No remote reads or writes are performed while station service is offline.
 function initDevice(){
- $('read').onclick=()=>readDevice();
- $('watch').onclick=()=>{
-  if(watchEnd){stopWatch('İzleme durdu');return;}
-  if(request)return;
-  watchEnd=Date.now()+300000;readDevice();
- };
- $('clear').onclick=()=>{
-  $('device').replaceChildren();prevTime=null;stopWatch('Bağlantı kapalı');
-  $('readMsg').textContent='Son okuma ekrandan temizlendi.';
- };
- function pauseReading(){
-  if(!watchEnd&&!request)return;
-  stopWatch('İzleme durdu');
-  if(!$('device').childElementCount)$('readMsg').textContent='Sekmeden ayrıldığınız için okuma durdu.';
+ const row=archive.at(-1);
+ for(const [label,value] of [['Saat',stamp(row)],['Oturum',row.group+' · Akşam'],['Gaz indeksi',fmt(row.co2)],['Bağıl ışık',fmt(row.lux)]]){
+  const tile=document.createElement('div'),title=document.createElement('small'),number=document.createElement('strong');
+  title.textContent=label;number.textContent=value;tile.append(title,number);$('device').appendChild(tile);
  }
- document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseReading();});
- window.addEventListener('pagehide',pauseReading);
+ $('lastArchive').onclick=()=>{$('metric').value='co2';setGroup('last');};
+ $('saveEvening').onclick=()=>download(new Blob(['\ufeff',toCsv(groups.C)],{type:'text/csv;charset=utf-8'}),'BN_20250715_C.csv');
 }
-
 function parseModel(bytes){
  const view=new DataView(bytes.buffer);
  const len=view.getUint32(12,true),doc=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+len)));

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d3746">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' https://www.gstatic.com/firebasejs/10.12.2/; img-src 'self' data: blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>BİYO-NEFES · Hava istasyonu ve çadır modeli</title>
 <meta name="description" content="BİYO-NEFES ölçüm arşivini keşfedin, dört çadır senaryosunu karşılaştırın ve üç kemerli hava istasyonunu üç boyutlu inceleyin.">
 <link rel="icon" href="./r13/yaprak.svg" type="image/svg+xml">
@@ -20,7 +20,7 @@
 <span class="version">R13</span>
 </div>
 </header>
-<main id="ana" class="wrap">
+<main id="ana" class="wrap" style="scroll-margin-top:110px">
 <noscript>Veri seçimi ve üç boyutlu görünüm için JavaScript’i açın. Arşiv açıklamalarını ve örnek haritayı aşağıda okuyabilirsiniz.</noscript>
 <section class="hero" aria-labelledby="title">
 <div><div class="eyebrow">2204-A &nbsp; / &nbsp; Biyoloji &nbsp; / &nbsp; Çevre ve Çevreyi Koruma</div>
@@ -95,13 +95,13 @@
 <figcaption>R12, Şekil 7 · 1:20 ölçekli proje maketi ve ayrı düzenek. Tam boy istasyon sahada sınanmadı.</figcaption></figure>
 </section>
 <section id="cihaz">
-<div class="sectionhead"><div><div class="kicker">05 &nbsp; / &nbsp; ESP32 · Firebase</div><h2>İstasyonun son kaydı</h2></div><span id="conn" class="tag">Bağlantı kapalı</span></div>
+<div class="sectionhead"><div><div class="kicker">05 &nbsp; / &nbsp; ESP32 · Firebase</div><h2>İstasyon verisi</h2></div><span class="tag" style="background:#fff0db;color:#77401d">Canlı veri kapalı</span></div>
 <div class="card">
-<p class="intro">ESP32’nin Firebase’e gönderdiği son kaydı bir kez okuyabilir veya beş dakika boyunca yaklaşık 15 saniyede bir kontrol edebilirsiniz. Başka bir sekmeye geçerseniz izleme durur.</p>
-<div class="row"><button class="primary" id="read">Son kaydı getir</button><button id="watch" aria-pressed="false">5 dakika izle</button><button hidden id="clear">Görünümü temizle</button></div>
-<p id="readMsg" role="status" class="fine">Henüz sorgu yapılmadı. Okuma için Firebase’in anonim oturumu kullanılır.</p>
-<div id="device"></div>
-<p class="fine">Kayıt saati ile sorgu saatini karşılaştırın. Eski bir kayıt, cihazın şu anda çalıştığını göstermez. Uygulama yalnızca son sensör belgesini okur. İsim veya e-posta istemez. Oturum tarayıcı belleğinde tutulur. Cihaz verileri arşive ve modele eklenmez.</p>
+<h3>Son arşiv kaydı · 15 Temmuz 2025</h3>
+<p class="fine">İstasyonun canlı bağlantısı şu anda kullanılamıyor. Aşağıdaki değerler 434 satırlık arşivin son kaydından geliyor. Kayıt saatini kaynak dosyada yazıldığı biçimde gösteriyoruz.</p>
+<div class="stats" id="device"></div>
+<div class="row"><a class="primary" id="lastArchive" href="#arsiv">Son 108 saniyeyi karşılaştır ↑</a><button id="saveEvening">Akşam kayıtlarını indir · CSV ↓</button></div>
+<p class="fine">Gaz ve ışık değerleri kalibre edilmiş ortam ölçümü olarak yorumlanamaz. Sıcaklık, nem ve TDS kanalları test yazılımının örüntüsüyle uyumludur.</p>
 </div>
 </section>
 <section id="notlar">
@@ -113,6 +113,6 @@
 </section>
 </main>
 <footer><div class="wrap row between"><strong>BİYO-NEFES &nbsp; / &nbsp; R13</strong><a href="#ana">Başa dön ↑</a></div></footer>
-<script src="./r13/station.js?v=fa6d0e4eaa" defer></script>
+<script src="./r13/station.js?v=0b9ce8268d" defer></script>
 </body>
 </html>
