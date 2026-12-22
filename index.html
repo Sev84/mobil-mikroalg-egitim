@@ -387,6 +387,7 @@
                     <div class="grid gap-2 grid-cols-2 md:grid-cols-4 text-xs text-center font-bold"><span class="p-3 bg-sky-50 rounded-xl text-[#073B4C]">DHT22 · GPIO 4</span><span class="p-3 bg-sky-50 rounded-xl text-[#073B4C]">Gaz · GPIO 34</span><span class="p-3 bg-sky-50 rounded-xl text-[#073B4C]">Işık · GPIO 35</span><span class="p-3 bg-sky-50 rounded-xl text-[#073B4C]">TDS · GPIO 32</span></div>
                     <div id="wokwi-frame"></div>
                     <p id="wokwi-status" class="text-sm font-semibold text-[#096683]" role="status">Başlat düğmesi Wokwi’yi bu panelde açar. İnternet bağlantısı gerekir.</p>
+                            <p id="wokwi-cloud-telemetry" class="text-sm font-semibold text-[#096683]" role="status">Wokwi simülasyon verisi · Firestore oturumu bekleniyor. Gerçek ESP32 ölçümü değildir.</p>
                     <pre hidden id="wokwi-serial" class="bg-[#073B4C] text-white rounded-xl p-4 text-xs whitespace-pre-wrap max-h-40 overflow-auto" aria-label="Sanal devre seri monitörü"></pre>
                     <details id="wokwi-files" class="text-sm"><summary class="cursor-pointer text-[#096683] font-bold">Devre dosyaları ve Wokwi’de açma</summary>
                         <p class="text-slate-600 mt-2">Gömülü simülatör açılmazsa <a class="underline font-semibold" target="_blank" rel="noopener noreferrer" href="https://wokwi.com/projects/new/micropython-esp32">Wokwi ESP32 MicroPython şablonunu</a> açın. Her dosyanın içeriğini aynı adlı sekmeye kopyalayıp çalıştırın.</p>
@@ -496,6 +497,7 @@
 <script src="./bn-visitors.js?v=2"></script>
 <script src="./bn-trends.js?v=2"></script>
 <script src="./bn-wokwi.js?v=2"></script>
+<script src="./bn-wokwi-telemetry.js"></script>
 <script>
 
 function notify(msg) {
@@ -671,19 +673,23 @@ async function initHardwareFirestoreBridge() {
                 }
                 window.bnVisitors?.connect(app, user.uid);
                 startHardwareRealtimeListeners(fsMod);
+                window.bnWokwiTelemetry?.start(firestoreDb, fsMod);
             } else {
                 window.bnVisitors?.disconnect();
                 stopHardware();
+                window.bnWokwiTelemetry?.stop();
                 window.bnTrends?.reset('Firebase oturumu kontrol ediliyor.');
                 authMod.signInAnonymously(auth).catch(() => {
                     if (statusEl) statusEl.textContent = 'Firebase oturumu açılamadı. ESP32 bağlantısı doğrulanamadı.';
                     window.bnVisitors?.unavailable();
+                    window.bnWokwiTelemetry?.stop('Firestore oturumu açılamadı.');
                     window.bnTrends?.reset("Firebase oturumu açılamadı. ESP32 bağlantısı doğrulanamadı.");
                 });
             }
         });
     } catch (err) {
         window.bnTrends?.reset('Firebase bağlantısı kurulamadı.');
+        window.bnWokwiTelemetry?.stop('Firestore bağlantısı kurulamadı.');
         window.bnVisitors?.unavailable();
         if (statusEl) {
             statusEl.textContent = 'Firebase bağlantısı kurulamadı. ESP32 verisi bekleniyor.';
