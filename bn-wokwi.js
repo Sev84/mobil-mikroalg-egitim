@@ -5,12 +5,12 @@ const el=id=>document.getElementById(id), run=el('wokwi-run'), info=el('wokwi-st
       box=el('wokwi-frame'), log=el('wokwi-serial'), files=el('wokwi-files');
 const origin='https://wokwi.com', names=['main.py','diagram.json'];
 async function source(name){
-    const res=await fetch('./wokwi/'+name+'?v=1',{credentials:'omit'});
+    const res=await fetch('./wokwi/'+name+'?v=3',{credentials:'omit'});
     if(!res.ok)throw Error('Missing file');
     const text=await res.text();
     if(name==='diagram.json'&&!JSON.parse(text).parts?.length)throw Error('Missing circuit');
     if(name==='main.py'&&!text.startsWith('# BIYO-NEFES'))throw Error('Missing script');
-    return text;
+    return name==='diagram.json'&&window.bnWokwiScenario?window.bnWokwiScenario.configureDiagram(text):text;
 }
 names.forEach((name,i)=>{
     const b=el('wokwi-copy-'+i);
@@ -28,6 +28,7 @@ function stop(note,fail=false){
     box.replaceChildren();log.hidden=true;log.textContent='';
     run.textContent=fail?'↻ Tekrar dene':'▶ Wokwi’yi başlat';
     info.textContent=note;
+    window.bnWokwiScenario?.onState(fail?'failed':'stopped');
     if(fail) files.open=true;
 }
 function failed(s){
@@ -61,6 +62,13 @@ async function handle(s,msg){
         const chunk=s.decoder.decode(new Uint8Array(msg.payload.bytes),{stream:true});
         log.textContent=(log.textContent+chunk).slice(-3000);
         log.scrollTop=log.scrollHeight;
+        // Bounded line parser; no data is sent to Firestore or production ESP32 cards.
+        s.tail=(s.tail+chunk).slice(-8192);
+        const rows=s.tail.split(/\r?\n/);s.tail=rows.pop()||'';
+        for(const row of rows){
+            if(!row.startsWith('BN_WOKWI_1 '))continue;
+            try{window.bnWokwiScenario?.onSample(JSON.parse(row.slice(11)));}catch{}
+        }
     }
 }
 window.addEventListener('message',e=>{
@@ -72,10 +80,10 @@ window.addEventListener('message',e=>{
     port.onmessage=e=>handle(s,e.data);
     port.start();
 });
-run.addEventListener('click',()=>{
-    if(session){stop('Sanal devre durduruldu.');return;}
+function launch(){
+    window.bnWokwiScenario?.onState('starting');
     const frame=document.createElement('iframe');
-    const s=session={frame,seq:0,decoder:new TextDecoder()};
+    const s=session={frame,seq:0,decoder:new TextDecoder(),tail:''};
     frame.title='BİYO-NEFES Wokwi ESP32 simülasyonu';
     frame.width='100%';frame.height='430';frame.style.borderRadius='0.9rem';
     frame.referrerPolicy='strict-origin-when-cross-origin';
@@ -85,6 +93,8 @@ run.addEventListener('click',()=>{
     run.textContent='■ Durdur';
     info.textContent='Wokwi’nin gömülü simülatörü açılıyor…';
     box.replaceChildren(frame);
-});
+}
+run.addEventListener('click',()=>{if(session){stop('Sanal devre durduruldu.');return;}launch();});
+window.bnWokwiControls=Object.freeze({applyScenario(){if(session)stop('Sanal devre yeniden başlatılıyor.');launch();}});
 window.addEventListener('pagehide',()=>{if(session)stop('Sanal devre durduruldu.');});
 })();

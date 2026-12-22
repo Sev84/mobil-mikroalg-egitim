@@ -385,6 +385,53 @@
                     </div>
                     <p class="text-sm text-gray-600">DHT22 sıcaklık ve nemi, ışık sensörü aydınlığı temsil eder. İki potansiyometreyle gaz ve TDS girişlerini değiştirin. Bu devredeki değerler yalnızca aşağıdaki seri monitöre gider.</p>
                     <div class="grid gap-2 grid-cols-2 md:grid-cols-4 text-xs text-center font-bold"><span class="p-3 bg-sky-50 rounded-xl text-[#073B4C]">DHT22 · GPIO 4</span><span class="p-3 bg-sky-50 rounded-xl text-[#073B4C]">Gaz · GPIO 34</span><span class="p-3 bg-sky-50 rounded-xl text-[#073B4C]">Işık · GPIO 35</span><span class="p-3 bg-sky-50 rounded-xl text-[#073B4C]">TDS · GPIO 32</span></div>
+                    <section id="bn-scenario" class="border border-slate-200 bg-slate-50 rounded-2xl p-4 sm:p-5 space-y-4" aria-labelledby="bn-scenario-heading">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 id="bn-scenario-heading" class="font-extrabold text-lg text-[#073B4C]">1 · Ortamımı seç ve sanal devreyi ayarla</h4>
+                        <span class="bg-amber-100 text-amber-900 font-bold rounded-full px-3 py-1 text-xs">SİMÜLASYON · GERÇEK ÖLÇÜM DEĞİL</span>
+                      </div>
+                      <p class="text-sm text-slate-700">Şehrin hava durumunu örnek başlangıç koşulu olarak al veya değerleri kendin seç. Konum izni alınmaz. Wokwi çalışırken devredeki sensörlere tıklayıp değerleri değiştir.</p>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="text-sm font-bold text-[#073B4C]">Şehir (merkez)
+                          <select id="bn-sim-city" class="block w-full mt-1 p-2 border rounded-xl bg-white">
+                            <option value="">Elle ayarla</option><option value="istanbul">İstanbul</option><option value="ankara">Ankara</option><option value="izmir">İzmir</option><option value="hatay">Hatay (Antakya)</option><option value="kahramanmaras">Kahramanmaraş</option><option value="gaziantep">Gaziantep</option><option value="malatya">Malatya</option><option value="van">Van</option><option value="manisa">Manisa</option><option value="eskisehir">Eskişehir</option>
+                          </select>
+                        </label>
+                        <button id="bn-sim-weather" type="button" class="self-end px-3 py-2 rounded-xl font-bold bg-[#118AB2] text-white">↻ Şehir hava durumunu getir</button>
+                      </div>
+                      <p id="bn-sim-weather-status" role="status" class="text-sm font-semibold text-[#096683]">Elle ayarlama · Şehir verisi istenmedi.</p>
+                      <p class="text-xs text-slate-600">Hava durumu: <a class="underline" href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo</a> · <a class="underline" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; meteoroloji model çıktısı, sensör ölçümü değil. Yalnız seçilen şehir merkezine ait koordinatlar gönderilir.</p>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <label class="bg-white border rounded-xl p-3 text-sm font-bold text-[#073B4C]">Sıcaklık (°C) <output id="bn-sim-temperature-out"></output><input id="bn-sim-temperature" type="range" min="-40" max="80" step="0.1" value="23.6" class="block w-full accent-[#118AB2]"></label>
+                        <label class="bg-white border rounded-xl p-3 text-sm font-bold text-[#073B4C]">Nem (%) <output id="bn-sim-humidity-out"></output><input id="bn-sim-humidity" type="range" min="0" max="100" step="0.1" value="51" class="block w-full accent-[#118AB2]"></label>
+                        <label class="bg-white border rounded-xl p-3 text-sm font-bold text-[#073B4C]">Aydınlık (lux, seçilen) <output id="bn-sim-lux-out"></output><input id="bn-sim-lux" type="range" min="0" max="10000" step="5" value="235" class="block w-full accent-[#06D6A0]"></label>
+                        <label class="bg-white border rounded-xl p-3 text-sm font-bold text-[#073B4C]">Gaz düğmesi (0–1023) <output id="bn-sim-gas-out"></output><input id="bn-sim-gas" type="range" min="0" max="1023" step="1" value="390" class="block w-full accent-[#118AB2]"></label>
+                        <label class="bg-white border rounded-xl p-3 text-sm font-bold text-[#073B4C]">TDS düğmesi (0–1023) <output id="bn-sim-tds-out"></output><input id="bn-sim-tds" type="range" min="0" max="1023" step="1" value="560" class="block w-full accent-[#118AB2]"></label>
+                        <label class="bg-white border rounded-xl p-3 text-sm font-bold text-[#073B4C]">Yüzey basıncı (hPa) <output id="bn-sim-pressure-out"></output><input id="bn-sim-pressure" type="range" min="500" max="1100" step="0.1" value="1013.2" class="block w-full accent-[#118AB2]"></label>
+                      </div>
+                      <div class="p-4 rounded-2xl bg-[#073B4C] text-white space-y-2">
+                        <h4 class="text-base font-extrabold">2 · Oksijen senaryosu (yalnız hesap)</h4>
+                        <label for="bn-sim-oxygen">Kuru hava O₂ seçimi <output id="bn-sim-oxygen-out"></output>%</label>
+                        <input id="bn-sim-oxygen" type="range" min="18" max="23" step="0.01" value="20.95" class="block w-full accent-[#06D6A0]">
+                        <div class="flex flex-wrap gap-3 items-center"><strong id="bn-sim-o2-estimate" class="text-2xl">—</strong><span class="text-sm">Nemli hava için yaklaşık O₂ hacim oranı</span></div>
+                        <p id="bn-sim-o2-note" class="text-xs leading-relaxed">Kuru dış hava için referans %20,946 (NOAA). Sıcaklık, nem ve basınç ile su buharı payı hesaplanır; gerçek O₂ sensörü yoktur. Bu değer istasyonun oksijen üretim miktarı veya güvenli solunum göstergesi değildir. <a href="https://www.noaa.gov/jetstream/atmosphere" target="_blank" rel="noopener" class="underline">NOAA atmosfer kaynağı</a>.</p>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-3">
+                        <button id="bn-sim-start" type="button" class="px-4 py-3 rounded-xl bg-[#06D6A0] text-[#073B4C] font-extrabold">▶ Seçilen koşullarla simülasyonu başlat</button>
+                        <button id="bn-sim-reset" type="button" class="px-4 py-3 rounded-xl bg-slate-200 text-[#073B4C] font-bold">Varsayılanları yükle</button>
+                      </div>
+                      <p class="text-sm text-slate-700">Panel ayarları Wokwi başlatılırken devreye uygulanır. Çalışırken panel ayarlarını devreye uygulamak için simülasyonu yeniden başlatın; devre üzerindeki DHT22, LDR ve düğmeleri ise canlı değiştirebilirsiniz.</p>
+                      <h4 class="font-bold text-[#073B4C]">3 · Wokwi seri portundan gelen sanal ölçümler</h4>
+                      <div id="bn-sim-readout" class="grid grid-cols-2 lg:grid-cols-5 gap-2">
+                        <div class="rounded-xl bg-sky-100 p-3"><span class="text-xs font-bold">Gaz ADC</span><strong id="bn-sim-gas-live" class="block text-xl">—</strong></div>
+                        <div class="rounded-xl bg-emerald-100 p-3"><span class="text-xs font-bold">Işık ADC</span><strong id="bn-sim-light-live" class="block text-xl">—</strong></div>
+                        <div class="rounded-xl bg-cyan-100 p-3"><span class="text-xs font-bold">TDS ADC</span><strong id="bn-sim-tds-live" class="block text-xl">—</strong></div>
+                        <div class="rounded-xl bg-orange-100 p-3"><span class="text-xs font-bold">DHT22 °C</span><strong id="bn-sim-temp-live" class="block text-xl">—</strong></div>
+                        <div class="rounded-xl bg-violet-100 p-3"><span class="text-xs font-bold">DHT22 % nem</span><strong id="bn-sim-humidity-live" class="block text-xl">—</strong></div>
+                      </div>
+                      <p id="bn-sim-serial-status" role="status" class="text-sm font-semibold text-[#096683]">Henüz sanal devre seri portundan kayıt gelmedi.</p>
+                      <p class="text-xs text-slate-600">Ham ADC değerleri ppm veya gerçek O₂ değildir. Bu panel gerçek ESP32 kartlarını, özgün firmware'i, Firestore ölçüm ve ziyaretçi kayıtlarını değiştirmez.</p>
+                    </section>
                     <div id="wokwi-frame"></div>
                     <p id="wokwi-status" class="text-sm font-semibold text-[#096683]" role="status">Başlat düğmesi Wokwi’yi bu panelde açar. İnternet bağlantısı gerekir.</p>
                     <pre hidden id="wokwi-serial" class="bg-[#073B4C] text-white rounded-xl p-4 text-xs whitespace-pre-wrap max-h-40 overflow-auto" aria-label="Sanal devre seri monitörü"></pre>
@@ -495,7 +542,8 @@
 <script src="./bn-stats.js?v=2"></script>
 <script src="./bn-visitors.js?v=2"></script>
 <script src="./bn-trends.js?v=2"></script>
-<script src="./bn-wokwi.js?v=2"></script>
+<script src="./bn-wokwi-scenario.js?v=1"></script>
+<script src="./bn-wokwi.js?v=3"></script>
 <script>
 
 function notify(msg) {
