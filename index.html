@@ -729,23 +729,36 @@ window.addEventListener('DOMContentLoaded', initHardwareFirestoreBridge, { once:
 // ---------------- 3. 3-ARCH ROUNDED A-FRAME THREE.JS CAD STUDIO ----------------
 (function initThreeStudio() {
     const container = document.getElementById('three-container');
-    if (!container || typeof THREE === 'undefined') return;
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x06202a);
-    const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
+    if (!container) return;
     let renderer;
-    try {
-        renderer = new THREE.WebGLRenderer({ antialias: true });
-    } catch {
-        // Keep the rest of the page running on browsers without a WebGL context.
+    let failed = false;
+    let frameId = null;
+    const events = new AbortController();
+    const listen = (node, type, handler, options = {}) =>
+        node.addEventListener(type, handler, { ...options, signal: events.signal });
+
+    function showPerspective() {
+        if (failed) return;
+        failed = true;
+        events.abort();
+        if (frameId !== null) cancelAnimationFrame(frameId);
+        renderer?.domElement?.remove();
+        try { renderer?.dispose(); } catch { /* The graphics context may already be lost. */ }
         const preview = document.querySelector('.zoom-card img[alt="Perspektif"]')?.cloneNode(false);
         if (preview) {
             preview.className = 'w-full h-full object-contain';
             preview.alt = '3B modelin perspektif görseli (WebGL kullanılamıyor)';
             container.appendChild(preview);
         }
-        return;
     }
+
+    if (typeof THREE === 'undefined') { showPerspective(); return; }
+    try {
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x06202a);
+    const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    listen(renderer.domElement, 'webglcontextlost', showPerspective);
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     container.appendChild(renderer.domElement);
@@ -868,15 +881,15 @@ window.addEventListener('DOMContentLoaded', initHardwareFirestoreBridge, { once:
     }
     syncCam();
 
-    container.addEventListener('pointerdown', e => { isDragging = true; prevX = e.clientX; prevY = e.clientY; });
-    window.addEventListener('pointerup', () => { isDragging = false; });
-    container.addEventListener('pointermove', e => {
+    listen(container, 'pointerdown', e => { isDragging = true; prevX = e.clientX; prevY = e.clientY; });
+    listen(window, 'pointerup', () => { isDragging = false; });
+    listen(container, 'pointermove', e => {
         if (!isDragging) return;
         sph.theta -= (e.clientX - prevX) * 0.0085;
         sph.phi = Math.max(0.08, Math.min(1.54, sph.phi - (e.clientY - prevY) * 0.007));
         prevX = e.clientX; prevY = e.clientY; syncCam();
     });
-    container.addEventListener('wheel', e => { e.preventDefault(); sph.radius = Math.max(0.95, Math.min(5.8, sph.radius + e.deltaY * 0.0022)); syncCam(); }, { passive: false });
+    listen(container, 'wheel', e => { e.preventDefault(); sph.radius = Math.max(0.95, Math.min(5.8, sph.radius + e.deltaY * 0.0022)); syncCam(); }, { passive: false });
 
     const presets = {
         persp:    { theta: 0.68, phi: 1.12, radius: 3.15, ty: 0.56, spin: true },
@@ -886,7 +899,7 @@ window.addEventListener('DOMContentLoaded', initHardwareFirestoreBridge, { once:
         interior: { theta: 0.14, phi: 1.42, radius: 1.25, ty: 0.44, spin: false }
     };
     document.querySelectorAll('[data-cam]').forEach(btn => {
-        btn.addEventListener('click', () => {
+        listen(btn, 'click', () => {
             document.querySelectorAll('[data-cam]').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             const p = presets[btn.getAttribute('data-cam')];
@@ -894,7 +907,7 @@ window.addEventListener('DOMContentLoaded', initHardwareFirestoreBridge, { once:
         });
     });
 
-    document.getElementById('inp-explode').addEventListener('input', function() {
+    listen(document.getElementById('inp-explode'), 'input', function() {
         const pct = Number(this.value) || 0;
         document.getElementById('lbl-explode').textContent = pct + '%';
         const f = pct / 100.0;
@@ -902,32 +915,45 @@ window.addEventListener('DOMContentLoaded', initHardwareFirestoreBridge, { once:
     });
 
     document.querySelectorAll('[data-part]').forEach(chk => {
-        chk.addEventListener('change', () => { const k = chk.getAttribute('data-part'); if (parts[k]) parts[k].group.visible = chk.checked; });
+        listen(chk, 'change', () => { const k = chk.getAttribute('data-part'); if (parts[k]) parts[k].group.visible = chk.checked; });
     });
 
     let ledM = 0;
-    document.getElementById('btn-led-mode').addEventListener('click', function() {
+    listen(document.getElementById('btn-led-mode'), 'click', function() {
         ledM = (ledM + 1) % 3;
         if (ledM === 0) { this.textContent = 'LED: 660+450 nm'; matAlgae.emissive.setHex(0x059669); bioGlow.color.setHex(0x06d6a0); }
         else if (ledM === 1) { this.textContent = 'LED: 660 nm Kırmızı'; matAlgae.emissive.setHex(0xb91c1c); bioGlow.color.setHex(0xff6b6b); }
         else { this.textContent = 'LED: Gece Mavi'; matAlgae.emissive.setHex(0x118ab2); bioGlow.color.setHex(0x38bdf8); }
     });
 
-    window.addEventListener('resize', () => {
+    listen(window, 'resize', () => {
         if (!container.clientWidth) return;
         camera.aspect = container.clientWidth / container.clientHeight; camera.updateProjectionMatrix();
         renderer.setSize(container.clientWidth, container.clientHeight);
     });
 
-    function animate() {
-        requestAnimationFrame(animate);
+    function renderFrame() {
         const arr = bubbleGeo.attributes.position.array;
         for (let i = 0; i < bubbleCount; i++) { arr[i*3+1] += 0.0035; if (arr[i*3+1] > 1.01) arr[i*3+1] = 0.16; }
         bubbleGeo.attributes.position.needsUpdate = true;
         if (autoSpin && !isDragging) { sph.theta += 0.0038; syncCam(); }
         renderer.render(scene, camera);
     }
+    function animate() {
+        if (failed) return;
+        try {
+            renderFrame();
+            if (!failed) frameId = requestAnimationFrame(animate);
+        } catch (err) {
+            console.warn('BİYO-NEFES 3B görüntüleyici kareyi çizemedi.', err);
+            showPerspective();
+        }
+    }
     animate();
+    } catch (err) {
+        console.warn('BİYO-NEFES 3B görüntüleyici başlatılamadı.', err);
+        showPerspective();
+    }
 })();
 
 // Zoom Modal
